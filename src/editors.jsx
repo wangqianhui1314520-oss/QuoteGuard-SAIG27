@@ -58,7 +58,7 @@ export function HistoryDialog({entry,close,restore}){
  </Modal>
 }
 export function ReviewAll({a,f,close,apply}){
- return <Modal title="确认批量修订" sub="包含数量及价格调整，请核对每一项。仅修改工作副本，可撤销。" close={close} width={620} footer={<><button className="btn" onClick={close}>取消</button><button className="btn primary" onClick={apply}><CheckCheck/>确认修订 {f.count} 项</button></>}>
+ return <Modal title="确认批量修订" sub="包含数量及价格调整，请核对每一项。仅修改工作副本，可撤销。" close={close} width={620} footer={<><button className="btn" onClick={close}>取消</button><button data-coach="apply" className="btn primary" onClick={apply}><CheckCheck/>确认修订 {f.count} 项</button></>}>
  {a.issues.map(x=><div className="list-row wrap" key={x.id}><div className="grow"><b>{x.title}</b><p>{x.before} → {x.fixable?(x.field==='upper'?f.a.upper:['net','tax','total'].includes(x.field)?yuan(f.a[x.field]):x.after):'需要人工核实'}</p></div><span className={'pill '+(x.fixable?'ok':'warn')}>{x.fixable?'可修订':'暂保留'}</span></div>)}
  <div className="info topgap">本次修订后含税合计 <b>{yuan(f.a.total)}</b>{f.a.issues.length?'，仍有 '+f.a.issues.length+' 项待核对。':'，已核验项目无异常。'}</div>
  </Modal>

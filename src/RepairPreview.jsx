@@ -5,7 +5,7 @@ import {repairPlan,writeRepair} from './repair.js'
 import {money} from './engine.js'
 import './repair.css'
 
-export function RepairPreview({project,binding,onBack,close,onStandard}){
+export function RepairPreview({project,binding,onBack,close,onStandard,onDownloaded}){
  const [allow,setAllow]=useState(false),[ready,save]=useState(null),[error,fail]=useState(''),[done,finish]=useState(false)
  const {sheet}=binding
  const {plan,problem}=useMemo(()=>{
@@ -24,7 +24,7 @@ export function RepairPreview({project,binding,onBack,close,onStandard}){
    const a=document.createElement('a')
    a.href=URL.createObjectURL(new Blob([ready.bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
    a.download=sheet.file.replace(/\.xlsx$/i,'')+'_整改副本.xlsx'
-   document.body.append(a);a.click();a.remove();finish(true)
+   document.body.append(a);a.click();a.remove();finish(true);onDownloaded?.()
    setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }
  const conflict=!!plan?.conflicts.length
@@ -32,7 +32,7 @@ export function RepairPreview({project,binding,onBack,close,onStandard}){
  footer={<>
    <button className="qs-action qs-first" onClick={onBack}><ArrowLeft size={15}/>返回匹配</button>
    <button className="qs-action" onClick={onStandard}>转标准导入</button>
-   <button className="qs-action qs-primary" onClick={download} disabled={!ready||conflict&&!allow}><Download size={16}/>{done?'重新下载':'确认导出整改副本'}</button>
+   <button data-coach="download" className="qs-action qs-primary" onClick={download} disabled={!ready||conflict&&!allow}><Download size={16}/>{done?'重新下载':'确认导出整改副本'}</button>
  </>}>
  {plan&&<div className="repair">
   <div className="rp-band">

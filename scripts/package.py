@@ -14,7 +14,10 @@ def package(filename,entries):
             for p in sorted(base.rglob('*')) if base.is_dir() else [base]:
                 if p.is_file() and not p.name.endswith(('.pyc','.log')):
                     rel=p.relative_to(root)
-                    if rel.parts[0]=='交付资料' and not (p.name.startswith(('01-','02-','03-','04-','05-','06-','07-')) or p.name=='使用与交接.txt'):continue
+                    if p.name.startswith('~$'):continue
+                    if rel.parts[0]=='launcher' and p.suffix not in ('.cs','.ps1'):continue
+                    if rel.parts[0]=='verification' and p.name not in ('changes.json','original.json','original.sha256','modified.json','restored.json'):continue
+                    if rel.parts[0]=='交付资料' and not (p.name.startswith(('01-','02-','03-','04-','05-','06-','07-','08-','09-')) or p.name=='使用与交接.txt'):continue
                     assert 'data' not in rel.parts and p.suffix not in ('.sqlite','.dpapi','.env','.bak')
                     z.write(p,'QuoteGuard/'+rel.as_posix())
     with ZipFile(target) as z:

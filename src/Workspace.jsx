@@ -16,7 +16,7 @@ function Summary({a,f,review,count,original}){
  return <div className="hero"><Wave/><div className="hero-main"><div className="metric"><div>{a.complete?'当前含税金额':'暂计含税金额'}<span className="currency">CNY</span></div><strong><em>¥</em>{money(a.total)}</strong></div>
  <div className="metric"><div>{count?'建议修订后':'核算后金额'}</div><strong><em>¥</em>{money(f.a.total)}</strong></div>
  <div className="metric"><div>预计差额</div><strong className="delta">{d<0?<ArrowDownRight/>:d>0?<ArrowUpRight/>:null}{signed(d)}</strong></div>
- <div className="hero-end">{f.count>0?<button className="btn bright" onClick={review}><CheckCheck/>批量修订 {f.count} 项</button>:<span className="hero-label"><ShieldCheck/>{count?'待人工核对':a.unchecked.length?'部分未核验':'核验通过'}</span>}</div>
+ <div className="hero-end">{f.count>0?<button data-coach="batch" className="btn bright" onClick={review}><CheckCheck/>批量修订 {f.count} 项</button>:<span className="hero-label"><ShieldCheck/>{count?'待人工核对':a.unchecked.length?'部分未核验':'核验通过'}</span>}</div>
  </div></div>
 }
 const tabNames={rows:'报价明细',points:'点位清单',prices:'项目价格表'}
@@ -24,7 +24,7 @@ function status(x){return x.severity==='warn'?'warn':'bad'}
 function Badge({x,more=0,click}){
  const Sym=x?.severity==='warn'?AlertTriangle:x?CircleAlert:CircleCheck
  const C=click?'button':'span'
- return <C className={'pill '+(x?status(x):'ok')} onClick={click}><Sym/>{x?x.label:'通过'}{more>0?' +'+more:''}</C>
+ return <C data-coach={click&&x?.field==='missing'?'missing':undefined} className={'pill '+(x?status(x):'ok')} onClick={click}><Sym/>{x?x.label:'通过'}{more>0?' +'+more:''}</C>
 }
 function ReadValue({v}){return <strong className={String(v).length>10?'long':''}>{v}</strong>}
 function Inspector({p,a,issue,choose,open,commit,edit,close,f,models,judge}){
@@ -46,7 +46,7 @@ function Inspector({p,a,issue,choose,open,commit,edit,close,f,models,judge}){
  <div className="compare"><div className="spread nowrap"><div><small>当前值</small><ReadValue v={issue.before}/></div><ArrowRight/><div><small>建议值</small><ReadValue v={issue.after}/></div></div>
  {next&&<div className="spread cost"><span>含税影响</span><b>{signed(delta)}</b></div>}</div>
  <div className="basis"><div className="row"><BookOpenCheck size={16}/>{detail}</div><p>{issue.detail}</p></div>
- {next?<button className="btn primary fill" onClick={()=>commit(next,issue.title)}><CheckCheck/>{issue.field==='missing'?'补入缺失物料':issue.field==='upper'?'同步大写金额':('采纳修订 · '+issue.after)}</button>:<button className="btn primary fill" onClick={manual}><Pencil/>手动处理</button>}
+ {next?<button data-coach={issue.field==='missing'?'add':undefined} className="btn primary fill" onClick={()=>commit(next,issue.title)}><CheckCheck/>{issue.field==='missing'?'补入缺失物料':issue.field==='upper'?'同步大写金额':('采纳修订 · '+issue.after)}</button>:<button className="btn primary fill" onClick={manual}><Pencil/>手动处理</button>}
  <ModelTip {...{a,issue,models,open,judge}}/>
  <div className="spread ins-foot">{issue.field==='price'&&issue.severity==='warn'?<button className="text-btn" onClick={()=>open('keep',{issue})}>保留议定单价</button>:<button className="text-btn" onClick={manual}><FilePenLine/>编辑原值</button>}<button className="text-btn" onClick={()=>open('assist')}><Sparkles/>模型对照</button></div>
  </div>:<div className="success"><ShieldCheck/><h3>{a.unchecked.length?'当前未发现异常':'已完成核验'}</h3><p>{a.unchecked.length?a.unchecked.join('，')+'。请补充资料。':'金额、税额和大写已核对，点位与参考价格无待处理项。'}</p><ModelTip {...{a,issue,models,open,judge}}/><button className="btn primary fill" onClick={()=>open('preview')}><Eye/>客户预览</button><button className="text-btn" onClick={()=>open('history')}><History/>查看修订记录</button></div>}
@@ -61,12 +61,13 @@ function ExtraTable({p,kind,edit,open,sync}){
  <tbody>{p[kind].map((x,i)=><tr key={x.id} onClick={()=>edit(x,kind)}><td>{i+1}</td>{points&&<td>{x.place}</td>}<td><b>{x.name}</b></td>{points&&<td>{[x.length,x.width].filter(has).join(' × ')||'—'}</td>}<td>{x.unit}</td><td className="num">{points?x.qty:money(x.price)}</td><td className="num"><button className="text-btn">编辑</button></td></tr>)}</tbody></table></div>
  {!p[kind].length&&<div className="empty">暂无记录，添加数据后将自动核验。</div>}</div>
 }
-export default function Workspace({entry:en,commit,open,edit,undo,confirm,sync,download,notify,models,judge}){
+export default function Workspace({entry:en,commit,open,edit,undo,confirm,sync,download,notify,models,judge,practice}){
  const p=en.p
- const [tab,tabTo]=useState('rows'),[only,filter]=useState(false),[id,set]=useState(null),[mobile,mob]=useState(false),[q,search]=useState(''),[find,bar]=useState(false)
+ const [tab,tabTo]=useState('rows'),[only,filter]=useState(false),[id,set]=useState(null),[isMobile,mob]=useState(false),[q,search]=useState(''),[find,bar]=useState(false)
  const a=useMemo(()=>audit(p),[p]),f=useMemo(()=>forecast(p,a),[p]),issues=a.issues
- const issue=issues.find(x=>x.id===id)||issues[0],n=issues.length
- const pick=(x,focus=true)=>{set(x?.id);if(window.innerWidth<=940&&focus)mob(true)}
+ const mobile=practice?practice.step==='add':isMobile
+ const issue=(practice?.step==='add'?issues.find(x=>x.field==='missing'):issues.find(x=>x.id===id))||issues[0],n=issues.length
+ const pick=(x,focus=true)=>{if(practice){if(practice.step==='missing'&&x?.field==='missing')practice.advance();return}set(x?.id);if(window.innerWidth<=940&&focus)mob(true)}
  const choose=x=>{tabTo('rows');pick(x);if(!x?.rowId) return;search('');requestAnimationFrame(()=>{const e=document.querySelector('.bill-table tr.selected');if(!e)return;const b=e.getBoundingClientRect();if(b.top<90||b.bottom>window.innerHeight-45)e.scrollIntoView({block:'nearest',behavior:'smooth'})})}
  const map=useMemo(()=>{const m=new Map();for(const i of issues){if(!m.has(i.rowId))m.set(i.rowId,[]);m.get(i.rowId).push(i)}return m},[issues])
  const missing=issues.filter(x=>x.field==='missing'),byPoint=new Map(p.points.map(x=>[x.id,x]))
@@ -84,7 +85,7 @@ export default function Workspace({entry:en,commit,open,edit,undo,confirm,sync,d
  <div className="workspace-head spread">
  <div><div className="row title-row"><h1>{p.name}</h1><button className="icon" aria-label="编辑项目与计税" title="编辑项目与计税" onClick={()=>open('project')}><Pencil/></button>{p.demo&&<span className="demo">示例项目</span>}</div>
  <div className="meta"><span><NotebookText/>{p.code}</span><span><CalendarDays/>{p.date}</span>{p.client&&<span>{p.client}</span>}</div></div>
- <div className="row main-actions"><button className="btn repair-entry" onClick={()=>open('repair')}><FileSpreadsheet/>原表整改</button><button className="btn" onClick={()=>open('import')}><FileUp/>导入 Excel</button><button className="btn" onClick={()=>open('preview')}><Eye/>客户预览</button>
+ <div className="row main-actions"><button data-coach="repair" className="btn repair-entry" onClick={()=>open('repair')}><FileSpreadsheet/>原表整改</button><button data-coach="import" className="btn" onClick={()=>open('import')}><FileUp/>导入 Excel</button><button data-coach="preview" className="btn" onClick={()=>open('preview')}><Eye/>客户预览</button>
  <Drop primary label="导出报价" icon={ArrowDownToLine} items={[['客户版 Excel / PDF',FileText,()=>open('preview')],['内部核验工作簿',FileSpreadsheet,download],['修订记录',History,()=>open('history')]]}/></div>
  </div>
  <Summary a={a} count={n} f={f} review={()=>open('review',{f,a})}/>
@@ -96,7 +97,7 @@ export default function Workspace({entry:en,commit,open,edit,undo,confirm,sync,d
  {tab!=='rows'?<ExtraTable {...{p,edit,open,sync}} kind={tab}/>:
  <div className="card board"><div className="spread strip">
  <div className="row"><h2>物料清单</h2>{n>0?<button className="count" onClick={()=>{pick(issue);filter(!only)}}>{n} 项待核对</button>:<span className="pill ok">{a.unchecked.length?'暂无异常':'核验通过'}</span>}</div>
- <div className="row tools"><button className="line-btn fast" onClick={()=>open('quick')}><FilePenLine/>快速编辑</button><i/><button className="icon" title="搜索物料" aria-label="搜索物料" onClick={()=>{bar(!find);search('')}}><Search/></button><button aria-pressed={only} className={'line-btn '+(only?'teal':'')} onClick={()=>filter(!only)}><ListFilter/>{only?'显示全部':'只看异常'}</button><i/>
+ <div className="row tools"><button data-coach="quick" className="line-btn fast" onClick={()=>open('quick')}><FilePenLine/>快速编辑</button><i/><button className="icon" title="搜索物料" aria-label="搜索物料" onClick={()=>{bar(!find);search('')}}><Search/></button><button aria-pressed={only} className={'line-btn '+(only?'teal':'')} onClick={()=>filter(!only)}><ListFilter/>{only?'显示全部':'只看异常'}</button><i/>
  <button className="line-btn teal" onClick={()=>edit(null,'rows')}><Plus/>新增物料</button></div></div>
  {find&&<div className="search-inline"><input autoFocus placeholder="输入物料或点位" value={q} onChange={e=>search(e.target.value)}/><button className="icon" onClick={()=>{bar(false);search('')}}><X/></button></div>}
  <div className="table-wrap"><table className="grid bill-table"><thead><tr><th className="serial">#</th><th>物料 / 点位</th><th className="spec">规格 (m)</th><th className="num">计价量</th><th className="num unitcost">单价 (元)</th><th className="num">金额 (元)</th><th className="center">核验状态</th><th className="op"></th></tr></thead><tbody>

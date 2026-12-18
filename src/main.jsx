@@ -12,22 +12,34 @@ import {Draft} from './Draft'
 import {QuickEdit} from './QuickEdit'
 import './theme.css'
 import './live.css'
+import {Welcome,Practice,guideURL,isFirstVisit,rememberVisit} from './Practice.jsx'
 function sample(clean=false){
  const data=initial(),base=data.projects[0].p
  const p={...(clean?forecast(base).result:base),id:'trial-'+uid()}
  return {...data,active:p.id,projects:[entry(p)]}
 }
-const judgeURL=()=>location.hash==='#judge'
+const smartURL=()=>location.hash==='#smart'
+const judgeURL=()=>location.hash==='#judge'||smartURL()||!!guideURL()
 const pages=[['work','核验工作台',PanelsTopLeft],['projects','项目管理',FolderOpen],['library','物料库',Boxes],['admin','企业后台',Building2]]
 function App({boot}){
+ const [lesson,teach]=useState(guideURL)
+ const [intro,welcome]=useState(()=>!guideURL()&&!smartURL()&&isFirstVisit())
  const [trial,setTrial]=useState(()=>judgeURL()?sample():null)
  const [work,write]=useState(()=>boot.data||initial()),[models,setModels]=useState(boot.models),[page,setPage]=useState('work'),[section,change]=useState('company')
- const [status,setStatus]=useState('已保存至本机'),[error,err]=useState(''),[dialog,modal]=useState(null),[toast,note]=useState('')
+ const [status,setStatus]=useState('已保存至本机'),[error,err]=useState(''),[dialog,modal]=useState(()=>smartURL()?{type:'import'}:null),[toast,note]=useState('')
  const timer=useRef(),version=useRef(boot.version),latest=useRef(null),writing=useRef(false)
  const data=trial||work
  const active=data.projects.find(x=>x.p.id===data.active)||data.projects[0],p=active.p,company=data.company
  const notify=t=>{note(t);clearTimeout(timer.current);timer.current=setTimeout(()=>note(''),2850)}
- const close=()=>modal(null),open=(type,props={})=>modal({type,...props})
+ function dismissIntro(){rememberVisit();welcome(false)}
+ function begin(path='quote'){
+   dismissIntro();modal(null);note('');teach(path);window.scrollTo(0,0)
+ }
+ function leave(){
+   if(guideURL())window.history.replaceState(null,'',location.pathname+location.search+'#judge')
+   dismissIntro();teach(null);window.scrollTo(0,0)
+ }
+ const close=()=>modal(null),open=(type,props={})=>type==='tour'?begin():modal({type,...props})
  const confirm=(title,body,action,label,danger)=>open('confirm',{title,body,action,label,danger})
  async function persist(){
   if(writing.current)return
@@ -52,10 +64,15 @@ function App({boot}){
    setTrial(exit?null:sample(mode==='clean'));setPage('work');close();note('');window.scrollTo(0,0)
  }
  useEffect(()=>{
-   const follow=()=>demoMode(judgeURL()?'errors':'exit')
+   const follow=()=>{
+     if(smartURL()){teach(null);welcome(false);if(!trial)setTrial(sample());setPage('work');modal({type:'import'});return}
+     const route=guideURL()
+     if(route){if(!trial)setTrial(sample());setPage('work');begin(route);return}
+     teach(null);welcome(false);demoMode(judgeURL()?'errors':'exit')
+   }
    window.addEventListener('hashchange',follow)
    return ()=>window.removeEventListener('hashchange',follow)
- },[])
+ },[trial])
  function nav(to,sub='company'){if(trial&&to!=='work'){notify('请先退出体验，再进入企业后台');return}close();setPage(to);change(sub);window.scrollTo(0,0)}
  const replace=v=>{update(v);nav('work');notify('已恢复备份')}
  const start=id=>{if(data.active!==id)update({...data,active:id});nav('work')}
@@ -87,6 +104,7 @@ function App({boot}){
  const sync=()=>confirm('同步企业价格','用企业物料库中的 '+data.catalog.length+' 条记录替换项目参考价，保留原报价行单价并重新核对。',()=>commit({...p,prices:structuredClone(data.catalog)},'同步企业价格'))
  const download=async()=>{try{await downloadInternal(p,company);notify('已生成内部核验工作簿')}catch(e){notify(e.message)}}
  const props={project:p,company,onClose:close},d=dialog||{},is=t=>d.type===t
+ if(lesson)return <Practice key={lesson} path={lesson} onSwitch={begin} leave={leave}/>
  return <>
  <header className="app-head"><div className="shell header-inner">
  <button className="logo" onClick={()=>nav('work')}><img src="/mark.svg" alt=""/>报价卫士</button>
@@ -94,10 +112,10 @@ function App({boot}){
  <span><ShieldCheck size={16}/>评委体验 <small>仅修改副本</small></span>
  <button title="重置为内含 5 处错漏的样例" onClick={()=>demoMode('errors')}><RotateCw size={15}/>5 处错漏</button>
  <button title="重置为已全部核准的样例" onClick={()=>demoMode('clean')}><CheckCircle size={15}/>干净样例</button>
- <button className="judge-guide" onClick={()=>open('tour')}><CircleHelp size={15}/>演示步骤</button>
+ <button className="judge-guide" onClick={()=>begin()}><LifeBuoy size={15}/>新手引导</button>
  <button onClick={()=>demoMode('exit')}>退出体验</button>
  </div>:<><nav>{pages.map(([k,t,I])=><button className={page===k?'active':''} key={k} onClick={()=>nav(k)}><I/>{t}</button>)}</nav>
- <div className="head-right"><button className="enter-judge" onClick={()=>demoMode('errors')}><PanelsTopLeft size={15}/>评委体验</button><div className={'local-status '+(error?'red':'')}>{error?<AlertTriangle/>:<ShieldCheck/>}{status}</div><button className="icon" aria-label="使用指南" title="使用指南" onClick={()=>nav('admin','help')}><CircleHelp/></button><button className="company-btn" onClick={()=>nav('admin')}><span>{company.name.slice(0,1)||'企'}</span><b>{company.name}</b><ChevronDown/></button></div></>}
+ <div className="head-right">{page==='work'&&<button className="guide-entry" onClick={()=>begin()}><LifeBuoy size={15}/>新手引导</button>}<button className="enter-judge" onClick={()=>demoMode('errors')}><PanelsTopLeft size={15}/>评委体验</button><div className={'local-status '+(error?'red':'')}>{error?<AlertTriangle/>:<ShieldCheck/>}{status}</div><button className="icon" aria-label="使用指南" title="使用指南" onClick={()=>nav('admin','help')}><CircleHelp/></button><button className="company-btn" onClick={()=>nav('admin')}><span>{company.name.slice(0,1)||'企'}</span><b>{company.name}</b><ChevronDown/></button></div></>}
  </div></header>
  <main className="shell">
  {error&&!trial&&<div className="notice wrap"><AlertTriangle/>{error}<button className="btn sm" onClick={persist}>重试保存</button><button className="btn sm" onClick={()=>downloadJSON({type:'QuoteGuard/1',v:data},'报价卫士-未保存备份')}>下载当前备份</button></div>}
@@ -106,17 +124,12 @@ function App({boot}){
  {page==='library'&&<Catalog {...{data,edit,collect}}/>}
  {page==='admin'&&<Admin {...{data,update,notify,replace,confirm,models,setModels,section,change}}/>}
  </main>
- {is('tour')&&<Modal title="5 分钟评委体验" close={close} width={540}><div className="tour">
- <h3>① 看一处错漏</h3><p>点「5 处错漏」重置样例。选签到墙的异常标签，右侧助手会解释为什么 600 元应为 480 元。点左右箭头翻看其他问题。</p>
- <h3>② 换干净样例，现场改 5 处</h3><p>点「干净样例」→「快速编辑」。主背景板长度 8 改 9、易拉宝单价 80 改 25、删除地毯、报价税率 6 改 13、大写填“人民币壹元整”。观察实时提示，再点「保存并核验」。</p>
- <h3>③ 核对后再出单</h3><p>点「批量修订」查看前后差异，确认后点「客户预览」。未税 4,300.00 元，税额 258.00 元，含税 4,558.00 元。</p>
- <p>体验内容只保留在当前页面。重置、刷新或退出即丢弃，不写入企业项目。</p>
- <button className="btn primary fill" onClick={close}>返回体验</button></div></Modal>}
+ {intro&&<Welcome begin={begin} skip={dismissIntro} onUpload={!trial?()=>{dismissIntro();open('import')}:null}/>}
  {is('confirm')&&<Confirm {...d} close={close}/>}
  {(is('new')||is('project'))&&<ProjectForm p={is('new')?null:p} company={company} catalog={data.catalog} close={close} save={x=>is('new')?add(x):commit(x,'修改项目资料与汇总')}/>}
  {is('editor')&&<Editor {...d} seed={d.point} p={d.kind==='catalog'?{...p,prices:data.catalog}:p} close={close} save={value=>saveItem(value,d.kind)} remove={()=>confirm('确认移除','确定移除“'+d.item.name+'”？',()=>saveItem(null,d.kind),'移除',true)}/>}
  {is('keep')&&<KeepForm close={close} issue={d.issue} save={reason=>commit({...p,rows:p.rows.map(r=>r.id===d.issue.rowId?{...r,agreement:{name:r.name,unit:r.unit,price:r.price,reason,reference:d.issue.after}}:r)},'保留议价 · '+reason)}/>}
- {(is('import')||is('repair'))&&<ImportDialog original={is('repair')} {...props} onImport={x=>{if(x.id===p.id)commit(x,'导入核验资料');else add(x)}}/>}
+ {(is('import')||is('repair'))&&<ImportDialog key={trial?'trial':'work'} original={is('repair')} catalog={trial?null:data.catalog} {...props} onImport={x=>{if(x.id===p.id)commit(x,'导入核验资料');else add(x)}}/>}
  {is('preview')&&<PreviewDialog {...props}/>}
  {is('history')&&<HistoryDialog entry={active} close={close} restore={x=>{commit(x,'还原历史版本');nav('work')}}/>}
  {is('quick')&&<QuickEdit models={models} project={p} close={close} save={x=>commit(x,'快速编辑报价')}/>}

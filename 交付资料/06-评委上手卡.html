@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>报价卫士 · 评委上手卡 | 5 分钟核验一张报价单</title>
+<title>报价卫士 · 评委上手卡 | 5 分钟核验一张报价单 · v1.2.0</title>
 <style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
@@ -39,6 +39,23 @@ td i{font-style:normal;color:var(--sub);font-size:13px;font-weight:400;margin-ri
 .result p{font-size:15px;border-top:1px solid #c1e0d7;margin-top:10px;padding-top:9px;color:#234841}
 aside{border-left:3px solid #61bca5;padding-left:14px;font-size:13.5px}
 footer{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--sub)}
+a{color:var(--green);font-weight:600;text-decoration:none;white-space:nowrap}
+td,th{padding:7px 10px}
+table{margin:9px 0}
+.result{padding:12px 18px;margin:9px 0}
+.result p{margin-top:7px;padding-top:7px}
+section{margin-top:6px}
+aside{margin:7px 0}
+@media screen and (max-width:800px){
+  article{width:100%;min-height:auto;margin:0;padding:22px 4vw;gap:15px}
+  h1{font-size:22px}.brand small,header>span{font-size:11px}
+  .hero,header,footer,.sum{align-items:center;flex-wrap:wrap;gap:5px}
+  .hero span{font-size:12px}
+  th,td{padding:7px 4px;font-size:13px}td:last-child{font-size:13px}
+  td i{display:block}.sum strong{font-size:16px}.sum b{font-size:15px}
+  .sum{font-size:12px}.result{padding:10px}.result p{font-size:13px}
+  h2{font-size:16px;gap:7px}time{padding-right:7px}
+}
 </style>
 </head>
 <body>
@@ -49,43 +66,43 @@ footer{border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:va
 </header>
 <div class="hero"><h1>5 分钟核验一张报价单</h1><span>评委上手卡</span></div>
 <section>
-  <h2><time>00:00</time>打开示例副本</h2>
-  <p>在 Windows 上完整解压安装包，双击 <strong>QuoteGuard.exe</strong>，保留启动窗口。</p>
-  <p>在工作台顶部点<b>「评委体验」</b>。接下来的操作只改示例副本，不影响原项目。</p>
+  <h2><time>00:00</time>打开评委体验，先看签到墙</h2>
+  <p>完整解压后双击 <strong>QuoteGuard.exe</strong>，保留启动窗口。首次点「跳过引导」→<b>「评委体验」</b>。</p>
+  <p>点「5 处错漏」，选签到墙的异常标签。看右侧依据：4 米 × 2 米 × 60 元/㎡ = <strong>480 元</strong>，原报 600 元。</p>
 </section>
 <section>
-  <h2><time>00:30</time>先看一处错漏</h2>
-  <p>选<b>「5 处错漏」</b>，点签到墙的异常标签。右侧常驻的 <strong>AI 助手</strong> 会自动显示核验依据：</p>
-  <p>4 米 × 2 米 × 60 元/㎡ = <strong>480 元</strong>，原报 600 元。点「上一条」或「下一条」切换异常。</p>
-</section>
-<section>
-  <h2><time>01:00</time>换一张干净的报价单，亲手改 5 处</h2>
-  <p>选<b>「干净样例」</b>，再点<b>「快速编辑」</b>。只改下表列出的内容，保留其他填报值。</p>
+  <h2><time>01:00</time>切到干净样例，请评委亲手改 5 处</h2>
+  <p>点<b>「干净样例」</b>→<b>「快速编辑」</b>。只改下表 5 处，其他填报值保持不变。</p>
   <table>
     <thead><tr><th>在这里改</th><th>操作</th><th>核验时看什么</th></tr></thead>
     <tbody>
       <tr><td><i>第 1 行</i>主背景板</td><td>长 (m)：8 → 9</td><td>点位清单要求长 8 米</td></tr>
       <tr><td><i>第 3 行</i>易拉宝</td><td>单价 (元)：80 → 25</td><td>价格表参考价为 80 元/个</td></tr>
-      <tr><td><i>第 4 行</i>地毯</td><td>点行末「移除」</td><td>通道缺少 60 ㎡ 地毯</td></tr>
+      <tr><td><i>第 4 行</i>地毯</td><td>点行末垃圾桶图标</td><td>通道缺少 60 ㎡ 地毯</td></tr>
       <tr><td><i>原单汇总</i>报价税率</td><td>6 → 13</td><td>项目约定税率仍为 6%</td></tr>
       <tr><td><i>原单汇总</i>人民币大写</td><td>改为「人民币壹元整」</td><td>大写与数字合计不一致</td></tr>
     </tbody>
   </table>
-  <p>点<b>「保存并核验」</b>，应检出 <strong>5 处错漏</strong>。在右侧逐条核对原因和建议值。</p>
+  <p>点<b>「保存并核验」</b>，应显示<strong>「5 项待核对」</strong>。不要再切换样例，否则会重置这次改动。</p>
 </section>
 <section>
-  <h2><time>03:30</time>确认修订，核对客户版</h2>
-  <p>点<b>「批量修订」</b>，核对清单后点「确认修订」。核验通过后，按下列金额复核：</p>
+  <h2><time>03:00</time>用助手查漏、算税、核大写</h2>
+  <p>依次点「查漏项」「算税额」「核大写」。确认缺的是地毯，报价税率为 13%，约定税率仍为 6%。</p>
+</section>
+<section>
+  <h2><time>04:00</time>确认修订，核对客户版</h2>
+  <p>点<b>「批量修订 5 项」</b>，核实建议值后点<b>「确认修订 5 项」</b>。核对修订后的金额：</p>
   <div class="result">
     <div class="sum"><span>未税合计<strong>¥4,300.00</strong></span><b>＋</b><span>税额 · 6%<strong>¥258.00</strong></span><b>＝</b><span>含税合计<strong>¥4,558.00</strong></span></div>
     <p>人民币大写　<strong>人民币肆仟伍佰伍拾捌元整</strong></p>
   </div>
-  <p>点<b>「客户预览」</b>，确认金额一致且不含内部参考价。关闭预览，点<b>「退出体验」</b>返回原项目。</p>
+  <p>点<b>「客户预览」</b>，确认金额一致且没有内部参考价。点「返回核验」→<b>「退出体验」</b>。</p>
 </section>
 <aside>
-  <p><b>无需配置 AI。</b> 核验在本机完成，不等待云端。选用 Kimi 复核时，只发送固定的复核方法请求或内置虚构样例，不发送历史报价单。</p>
+  <p><b>想跟着高亮练习？</b> 点顶栏「新手引导」。也可在启动后打开 <a href="http://127.0.0.1:3727/#guide">127.0.0.1:3727/#guide</a>，只改练习副本。</p>
+  <p><b>另试智能导入：</b>打开 <a href="http://127.0.0.1:3727/#smart">127.0.0.1:3727/#smart</a> →「试用双区报价」。核对两区 4 行、黄列和税率，勾选确认，点「预览整改」。含税应为 <strong>1,060.00 元</strong>。全程可离线，请只用虚构样例。</p>
 </aside>
-<footer><span>浏览器未自动打开？请访问 http://127.0.0.1:3727/</span><span>江城创意节 · 开幕式　/　虚构样例</span></footer>
+<footer><span>评委体验直达　<a href="http://127.0.0.1:3727/#judge">127.0.0.1:3727/#judge</a></span><span>江城创意节 · 虚构样例　 /　QuoteGuard　v1.2.0</span></footer>
 </article>
 </body>
 </html>

@@ -236,6 +236,21 @@ function onlyPrice(refs) {
   return val && refs.every(r => priceOf(r.price)?.eq(val)) ? val : null
 }
 
+// Derive a small, detached reference sheet. Never copy the whole catalogue,
+// supplier notes, internal IDs or unrelated materials into an imported quote.
+export function catalogMatches(project, catalog) {
+  if (!project?.rows?.length || project.prices?.length || !catalog?.length) return []
+  const wanted = new Set([...project.rows,...(project.points || [])]
+    .filter(r=>norm(r.name)&&norm(r.unit)).map(priceKey))
+  const matches = []
+  for(const [key,refs] of group(catalog,priceKey)){
+    if(!wanted.has(key) || !onlyPrice(refs)) continue
+    const {name,unit,price}=refs[0]
+    matches.push({id:crypto.randomUUID(),name,unit,price,source:'企业物料库'})
+  }
+  return matches
+}
+
 function checkLine(x, prices, hasCatalog, emit) {
   const {r,line} = x
   const name = text(r.name) || '第 ' + (x.index + 1) + ' 项'

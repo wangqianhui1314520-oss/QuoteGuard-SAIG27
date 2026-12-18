@@ -16,7 +16,7 @@ export function ModelTip({a,issue,models,open,judge}){
     <b><Sparkles size={14}/>{guide?'Kimi · 在线指引':'Kimi · 预置指引'}</b>
     {model?<button title="向 Kimi 请求通用核验指引，不发送单据或问题。可能计费。" disabled={pending} onClick={refresh}>
      {pending?<Loader2 className="gm-spin" size={13}/>:<RefreshCw size={12}/>}{pending?'获取中…':'在线更新'}</button>:
-     <button onClick={()=>open(judge?'tour':'assist')}>{judge?'演示步骤说明':'连接模型'}<ArrowRight size={13}/></button>}
+     <button onClick={()=>open(judge?'tour':'assist')}>{judge?'跟着练一次':'连接模型'}<ArrowRight size={13}/></button>}
    </div>
    <p aria-live="polite">{(guide||preset)[kind]}</p>
    {pending&&<small>仅请求通用方法，不发送报价，可继续操作。</small>}

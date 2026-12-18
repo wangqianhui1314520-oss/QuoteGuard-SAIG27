@@ -1,0 +1,92 @@
+.guide-entry,.practice-head,.practice-head b,.practice-head>span:last-child,.lesson-brand,.lesson-foot,.lesson-route,.lesson-foot button,.lesson-sum,.coach-line,.coach-line b,.coach-foot,.coach-card button,.practice-file{display:flex;align-items:center;gap:7px}
+.guide-entry{padding:7px 10px;border-radius:8px;white-space:nowrap;font-size:13px;font-weight:550;color:var(--deep);border:1px solid #d6e5e2}
+.guide-entry:hover,.judge-nav .judge-guide:hover{background:#f0faf6;color:var(--green)}
+.guide-entry svg,.judge-nav .judge-guide svg{color:var(--green)}
+.practice-head{height:66px;gap:28px}
+.practice-head b{color:var(--deep);font-size:15px;font-weight:600;padding-left:24px;border-left:1px solid var(--line)}
+.practice-head>span:last-child{margin-left:auto;color:#52716c;font-size:13px}
+.lesson-panel{position:fixed;inset:0;margin:auto;width:min(454px,calc(100vw - 28px));max-width:none;max-height:92dvh;border:0;background:white;color:var(--ink);padding:30px;border-radius:21px;box-shadow:0 25px 96px #0626283b;overflow:auto}
+.lesson-panel::backdrop{background:#071f2a7a;backdrop-filter:blur(3px)}
+.lesson-brand{font-size:16px;font-weight:700;letter-spacing:.4px;color:#134238}
+.lesson-brand img{width:26px;height:30px}
+.lesson-brand span{margin-left:auto;color:#38776c;background:#e8f7f2;border-radius:20px;padding:4px 10px;font-size:12px;letter-spacing:0;font-weight:500}
+.lesson-panel h2{font-size:23px;line-height:1.4;margin:22px 0 8px;color:#12342f}
+.lesson-panel p{font-size:14px;margin:0 0 22px;color:#536a70;line-height:1.8}
+.lesson-panel .lesson-route{padding:16px;width:100%;gap:14px;text-align:left;border:1px solid #d7e6e2;border-radius:12px;margin-top:12px;color:#26534c;transition:background .15s}
+.lesson-panel .lesson-route:hover{background:#f2faf7;border-color:#77b8ac}
+.lesson-route svg:first-child{width:22px;height:22px;flex:none}
+.lesson-route svg:last-child{width:17px;margin-left:auto;flex:none}
+.lesson-route b,.lesson-route small{display:block}
+.lesson-route b{font-size:15px}
+.lesson-route small{font-size:12px;font-weight:400;opacity:.9;margin-top:3px}
+.lesson-panel .main-route{background:linear-gradient(103deg,#005e53,#08816b);color:white;border-color:#047767}
+.lesson-panel .main-route small{color:#e0fffa;opacity:1}
+.lesson-panel .main-route:hover{background:#026151}
+.lesson-foot{justify-content:space-between;margin-top:22px;color:#687f82;font-size:13px}
+.lesson-foot button{padding:4px 0;color:#50666b;font-size:13px}
+.lesson-foot button:last-child{color:var(--green)}
+.lesson-foot button:hover{text-decoration:underline}
+.lesson-foot small{font-size:12px}
+.lesson-seal{width:58px;height:58px;display:grid;place-items:center;color:var(--green);background:var(--soft);border-radius:50%}
+.lesson-sum{justify-content:space-between;margin:0 0 16px;border-radius:12px;padding:15px 16px;background:var(--soft);color:var(--deep);font-size:14px}
+.lesson-sum b{font-size:22px}
+.lesson-panel button:focus-visible{outline:3px solid #49bea9;outline-offset:3px}
+.practice-file{color:var(--green);border:1px solid #c6e7dc;border-radius:13px;padding:20px;gap:14px;background:#f3fbf8;flex-wrap:wrap}
+.practice-file b,.practice-file small{display:block}
+.practice-file b{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.practice-file small{font-size:12px;margin-top:4px;color:var(--muted)}
+.practice-file>button,.practice-file>svg:last-child{margin-left:auto}
+.qs-dialog:has(.coach-card){overflow:visible}
+.qs-dialog:has(.coach-card) .qs-shell{overflow:hidden;border-radius:inherit}
+.coach-lamp{position:fixed;pointer-events:none;z-index:11000;visibility:hidden;border-radius:12px;border:2px solid #fff;outline:3px solid #27ddae;box-shadow:0 0 0 6px #17edbd32,0 4px 15px #0c534636,0 0 0 220vmax rgba(9,31,39,.52)}
+.coach-lamp:after{content:"";position:absolute;inset:-7px;border-radius:15px;border:2px solid #76ffdd;animation:coach-glow 1.8s ease-out infinite}
+.coach-target{scroll-margin:13px!important}
+.coach-target:focus-visible:not(input){outline:0}
+body:has(.coach-lamp) .toast{display:none}
+.coach-card{position:fixed;z-index:11001;visibility:hidden;width:min(334px,calc(100vw - 24px));background:#fff;color:#14333b;border:1px solid #d5ebe6;box-shadow:0 11px 44px #00292731,0 1px 5px #002e2020;border-radius:15px;padding:17px 19px 13px;text-align:left;font-size:14px;line-height:1.5}
+.coach-card.coach-retry{visibility:visible;inset:auto auto 14px 14px}
+.coach-card:before{content:"";position:absolute;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:2px;pointer-events:none}
+.coach-card[data-side=top]:before,.coach-card[data-side=bottom]:before{left:calc(var(--arrow-x) - 7px)}
+.coach-card[data-side=top]:before{top:-7px}
+.coach-card[data-side=bottom]:before{bottom:-7px}
+.coach-card[data-side=left]:before,.coach-card[data-side=right]:before{top:calc(var(--arrow-y) - 7px)}
+.coach-card[data-side=left]:before{left:-7px}
+.coach-card[data-side=right]:before{right:-7px}
+.coach-line b{font-size:13px;font-weight:600;color:#007b64}
+.coach-line span{font-size:12px;font-variant-numeric:tabular-nums;color:#57716d;padding-left:9px;border-left:1px solid #d8e6e3;line-height:1.1;margin-left:2px}
+.coach-card .coach-line button,.coach-card .coach-foot button{font-size:12px;font-weight:500;line-height:1.5;display:inline-flex;gap:4px;padding:3px 0;background:transparent;border:0;color:#526a70;border-radius:3px}
+.coach-line button{margin-left:auto}
+.coach-card button:hover{color:#006155;text-decoration:underline}
+.coach-card button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.coach-meter{display:flex;gap:3px;margin:10px 0 14px}
+.coach-meter i{height:4px;border-radius:8px;flex:1;background:#e3edeb}
+.coach-meter i.done{background:#0ba981}
+.coach-card h3{font-size:17px;line-height:1.45;color:#12312e;margin:0 0 6px;font-weight:650}
+.coach-card p{color:#495f67;font-size:13.5px;line-height:1.7;margin:0}
+.coach-card .coach-wrong{color:#92450a;background:#fff4e6;border-radius:6px;padding:6px 9px;margin-top:7px;font-size:12px}
+.coach-foot{justify-content:space-between;border-top:1px solid #e7eeee;margin-top:13px;padding-top:9px}
+.coach-foot span,.coach-card .coach-foot button:last-child{font-size:12px;color:#007a64;font-weight:550}
+@keyframes coach-glow{0%{opacity:.85;transform:scale(1)}85%,100%{opacity:0;transform:scale(1.08,1.28)}}
+@media(prefers-reduced-motion:reduce){.coach-lamp:after{animation:none;display:none}}
+@media(max-width:1400px){.head-right{gap:9px}.header-inner{gap:27px}}
+@media(max-width:1230px){.head-right .local-status{display:none}}
+@media(max-width:1060px) and (min-width:761px){.head-right .company-btn b,.head-right .company-btn svg,.guide-entry svg,.head-right .icon{display:none}.header-inner{gap:14px}.head-right{gap:5px}.head-right .enter-judge,.guide-entry{padding:6px}}
+@media(max-width:760px){
+ .practice-head{gap:12px;height:55px}.practice-head b{padding-left:12px;font-size:13px}
+ .practice-head>span:last-child{font-size:11px;gap:3px}
+ .head-right .company-btn b,.head-right .company-btn svg,.head-right .icon{display:none}
+ .guide-entry{font-size:12px;padding:6px 8px}
+ .practice-file{padding:15px;gap:9px}
+ .practice-file b{font-size:14px}
+}
+@media(max-width:510px){
+ .head-right{gap:5px}.head-right .enter-judge svg,.head-right .guide-entry svg{display:none}
+ .header-inner .logo{font-size:16px;gap:5px;letter-spacing:0}
+ .head-right .enter-judge,.guide-entry{font-size:12px;padding:6px}
+ .lesson-panel{padding:23px 19px}.lesson-panel h2{font-size:21px}
+ .lesson-panel .lesson-route{padding:14px 12px;gap:10px}
+ .coach-card{padding:13px 15px 10px}.coach-card h3{font-size:16px}.coach-card p{font-size:13px}
+ .coach-meter{margin:7px 0 10px}.coach-foot{margin-top:10px;padding-top:7px}
+}
+@media(max-width:410px){.practice-head>span:last-child{display:none}.practice-head b{margin-left:auto;border:0}.head-right .company-btn{display:none}}
+@media(max-height:520px){.coach-card{padding:8px 12px;width:min(350px,calc(100vw - 24px))}.coach-card h3{font-size:15px;margin-bottom:2px}.coach-line b,.coach-card p{font-size:12px}.coach-meter{margin:4px 0 6px}.coach-foot{margin-top:5px;padding-top:4px}}

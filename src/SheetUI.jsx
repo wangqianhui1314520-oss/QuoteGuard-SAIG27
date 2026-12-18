@@ -1,10 +1,16 @@
 import React,{useMemo,useRef,useState,useEffect} from 'react'
 import {createPortal} from 'react-dom'
-import {AlertCircle, ArrowRight, Check, ChevronDown, ClipboardPaste, Download, FileSpreadsheet, FileUp, LockKeyhole, Printer, X} from 'lucide-react'
-import {demoProject,audit,money,recalc} from './engine.js'
-import {assemble,assignSources,binding,clientStatus,companyLogo,downloadWorkbook,groups,pastedSheet,readSheets,titleOf} from './sheets.js'
+import {AlertCircle, ArrowRight, Check, Sparkles, ClipboardPaste, Download, FileSpreadsheet, FileUp, LockKeyhole, Printer, X} from 'lucide-react'
+import {demoProject,audit,money,recalc,catalogMatches} from './engine.js'
+import {assignSources,clientStatus,companyLogo,downloadWorkbook,groups,pastedSheet,readSheets} from './sheets.js'
 import './sheets.css'
+import './smart.css'
+import {readLocalFile} from './localFiles.js'
+import {analyzeSheets,prepare,needsReview,rateHint,example} from './smartImport.js'
+import {Sources,SourceMap} from './SmartMap.jsx'
+import StandardRepair from './StandardRepair.jsx'
 import {RepairPreview} from './RepairPreview.jsx'
+import quotePractice from '../交付资料/02-江城创意节-待核验.xlsx?url'
 import sampleBook from '../交付资料/07-复杂表头-原表整改演示.xlsx?url'
 
 // 对外单价有时以厘报价，不能将精度截为两位后再展示。
@@ -41,76 +47,55 @@ function Note({children,bad=false}) {
   return <div role={bad?'alert':'status'} className={'qs-note'+(bad?' qs-bad':'')}><AlertCircle size={16}/><span>{children}</span></div>
 }
 
-function SourceMap({type,sheets,b,onBind}){
-  const g=groups[type]
-  const columns=Array.from(b?.headers||b?.sheet.rows[b.index]||[],(x,i)=>x||'第 '+(i+1)+' 列')
-  const sample=b?.sheet.rows.slice(b.index+1).filter(r=>b.fields.name!=null?r[b.fields.name]:r.some(v=>v!=null&&v!=='')).slice(0,3)||[]
-  const active=g.fields.filter(k=>b?.fields[k]!=null)
-  return <div className="qs-source">
-    <div className="qs-source-head">
-      <label>对应工作表
-        <select aria-label={g.name+'来源'} value={b?.sheet.id||''} onChange={e=>{
-          const found=sheets.find(s=>s.id===e.target.value)
-          onBind(found?binding(found):null)
-        }}>
-          <option value="">不导入此表</option>
-          {sheets.map(s=><option value={s.id} key={s.id}>{s.file?s.file+' / ':''}{s.name}</option>)}
-        </select>
-      </label>
-      {b&&<label>表头行
-        <select aria-label="表头行" value={b.index} onChange={e=>onBind(binding(b.sheet,Number(e.target.value)))}>
-          {b.sheet.rows.slice(0,50).map((r,i)=><option key={i} value={i}>第 {i+1} 行</option>)}
-        </select>
-      </label>}
-    </div>
-    {b?<><div className="qs-sample">
-      <table><thead><tr>{active.map(k=><th key={k}>{titleOf(k)}</th>)}</tr></thead>
-        <tbody>{sample.map((r,i)=><tr key={i}>{active.map(k=><td key={k}>{r[b.fields[k]]??'—'}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
-    <details key={type+b.sheet.id} open={g.required.some(f=>b.fields[f]==null)||undefined}>
-      <summary>调整列对应关系 <ChevronDown size={15}/></summary>
-      <div className="qs-grid">{g.fields.map(key=><label key={key}>
-        {titleOf(key)}{g.required.includes(key)&&<b> *</b>}
-        <select value={b.fields[key]??''} onChange={e=>{
-          const fields={...b.fields}
-          if(e.target.value==='')delete fields[key]
-          else fields[key]=Number(e.target.value)
-          onBind({...b,fields})
-        }}>
-          <option value="">不使用</option>
-          {columns.map((c,j)=><option key={j} value={j}>{c}</option>)}
-        </select>
-      </label>)}</div>
-    </details></>:<p className="qs-hint">选择已加载的工作表，或继续添加文件。此表可稍后补充。</p>}
-  </div>
-}
-
-function parseSelection(links,current){
-  try{
-    const ids=Object.values(links).filter(Boolean).map(i=>i.sheet.id)
-    if(new Set(ids).size!==ids.length)throw Error('同一张工作表只能用于一种用途，请先取消重复选择。')
-    return {parsed:assemble(links,current),error:''}
-  }catch(e){return {parsed:null,error:e.message}}
-}
-export function ImportDialog({project,company,onClose,onImport,original=false}) {
+export function ImportDialog({project,company,onClose,onImport,original=false,practice,catalog=null}) {
   const [repair,mode]=useState(original),[preview,review]=useState(null)
   const input=useRef(null)
   const [paste,setPaste]=useState(false),[source,setSource]=useState('')
-  const [sheets,setSheets]=useState([]),[links,setLinks]=useState({}),[type,setType]=useState('rows')
+  const [entries,store]=useState(()=>{
+    if(!practice?.parts)return []
+    return Object.entries(assignSources(practice.parts)).map(([role,b])=>({role,b,kind:role}))
+  })
+  const [type,setType]=useState('rows'),[focus,pick]=useState('')
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[drag,setDrag]=useState(false)
-  const [options,setOptions]=useState({})
-  const {parsed,error:validation}=useMemo(()=>parseSelection(links,links.rows?{expectedRate:company?.rate,defaultInclusive:company?.inclusive}:project),[links,project,company])
-  const data=parsed&&{...parsed,...options}
-  const active=Object.keys(groups).filter(g=>links[g])
+  const [options,setOptions]=useState({}),[confirmed,confirm]=useState(false)
+  const matches=entries.filter(e=>e.role===type)
+  const selected=matches.find(e=>e.b.sheet.id===focus)||matches[0]
+  const quotes=entries.filter(e=>e.role==='rows')
+  const active=Object.keys(groups).filter(k=>entries.some(e=>e.role===k))
+  const links=Object.fromEntries(active.map(k=>[k,entries.find(e=>e.role===k).b]))
+  const writable=quotes.length===1&&!!links.rows.sheet.bytes&&!links.rows.sheet.region
+  const rateWarning=useMemo(()=>practice?'':rateHint(entries),[practice,entries])
+  const check=!practice&&(!!rateWarning||needsReview(entries))
+  const {parsed,error:validation}=useMemo(()=>{
+    if(!entries.length)return {}
+    try{
+      const base=entries.some(e=>e.role==='rows')?{expectedRate:company?.rate,defaultInclusive:company?.inclusive}:project
+      return {parsed:prepare(entries,base)}
+    }catch(e){return {error:e.message}}
+  },[entries,project,company])
+  const [pricing,setPricing]=useState(false)
+  const [inspection,inspect]=useState(null)
+  const references=useMemo(()=>practice||!entries.some(e=>e.role==='rows')||entries.some(e=>e.b.sheet.format==='sample')?[]:catalogMatches(parsed,catalog),[parsed,catalog,practice,entries])
+  const data=parsed&&{...parsed,...options,...(pricing&&references.length?{prices:references}:{})}
+  const reset=()=>{setOptions({});setPricing(false);confirm(false);setError('')}
+  const updateOptions=patch=>{setOptions({...options,...patch});confirm(false)}
+  const select=e=>{setType(e.role||'rows');pick(e.b.sheet.id)}
+  const change=(entry,next,replace)=>{
+    const updated=entries.map(e=>e===entry?next:e===replace?{...e,role:''}:e)
+    store(updated);reset()
+    if(next.role)select(next)
+    else if(updated.some(e=>e.role))select(updated.find(e=>e.role))
+    else{pick('');setType('rows')}
+  }
   const add=parts=>{
     if(!parts.length)throw Error('未读取到工作表。')
-    const next=assignSources(parts,links)
-    const changed=Object.keys(groups).find(g=>next[g]!==links[g])
-    setSheets(prev=>[...prev,...parts])
-    setLinks(next);setOptions({})
-    if(changed)setType(changed)
-    else setError('已添加工作表。请在下方「对应工作表」中指定要使用的新表。')
+    const fresh=analyzeSheets(parts,entries)
+    if(!fresh.length)throw Error('未读取到表头或明细，请检查文件是否为空。')
+    const priority=fresh.find(e=>e.role==='rows')||fresh.find(e=>e.role)
+    reset()
+    store(prev=>[...prev,...fresh])
+    if(priority)select(priority)
+    else setError('新表尚未选用。请展开「管理来源」，指定用途后再导入。')
     setPaste(false);setSource('')
   }
   const upload=async files=>{
@@ -119,19 +104,27 @@ export function ImportDialog({project,company,onClose,onImport,original=false}) 
     try{
       if(files.length>6)throw Error('一次最多添加 6 个文件。')
       const result=[]
-      for(const file of files){
-        if(!/\.xlsx$/i.test(file.name))throw Error('请另存为 .xlsx，或复制带表头的表格粘贴导入。')
-        if(file.size>5*1024*1024)throw Error(file.name+' 超过 5 MB，请先移除图片或拆分文件。')
-        const bytes=await file.arrayBuffer()
-        const parts=await readSheets(bytes,{simpleFormulas:repair})
-        result.push(...parts.map(s=>({...s,file:file.name,bytes})))
-      }
+      for(const file of files)result.push(...await readLocalFile(file,{simpleFormulas:true}))
       add(result)
-    }catch(e){setError(e.message)}finally{setBusy(false);input.current.value=''}
+    }catch(e){setError(e.message)}finally{setBusy(false);if(input.current)input.current.value=''}
+  }
+  async function loadPractice(){
+    if(busy||!practice)return
+    setError('');setBusy(true)
+    try{
+      const resp=await fetch(repair?sampleBook:quotePractice)
+      if(!resp.ok)throw Error('练习表未能加载，请重试或重新启动报价卫士。')
+      const bytes=await resp.arrayBuffer()
+      const parts=(await readSheets(bytes,{simpleFormulas:repair})).map(s=>({...s,file:repair?'江畔书展 · 原表练习.xlsx':'江城创意节 · 报价练习.xlsx',bytes}))
+      const matched=assignSources(parts)
+      if(!matched.rows||!matched.points||!matched.prices)throw Error('练习表缺少核验资料。')
+      practice.advance({parts})
+    }catch(e){setError(e.message);practice.report(e.message)}
+    finally{setBusy(false)}
   }
   const pasteNow=()=>{
     setError('')
-    try{add([pastedSheet(source,'粘贴内容 '+(sheets.length+1))])}catch(e){setError(e.message)}
+    try{add([pastedSheet(source,'粘贴内容 '+(entries.length+1))])}catch(e){setError(e.message)}
   }
   const template=async()=>{
     setError('');setBusy(true)
@@ -141,76 +134,102 @@ export function ImportDialog({project,company,onClose,onImport,original=false}) 
       await downloadWorkbook({...recalc(t),name:'物料报价示例',client:'',code:'',date:'',rate:company?.rate??6,expectedRate:company?.rate??6,inclusive:!!company?.inclusive},company,'template')
     }catch(e){setError(e.message)}finally{setBusy(false)}
   }
-  const ready=!!data&&(!repair||!!links.rows?.sheet?.bytes)&&(!links.rows||data.name.trim()!==''&&data.rate!==''&&data.expectedRate!==''&&[data.rate,data.expectedRate].every(v=>+v>=0&&+v<=100))
-  const submit=async()=>{
-    if(!ready)return
-    if(repair){review({...data,rate:+data.rate,expectedRate:+data.expectedRate,name:data.name.trim()});return}
+  const ready=!!data&&(!check||confirmed)&&(!repair||links.rows)&&(!links.rows||data.name.trim()!==''&&data.rate!==''&&data.expectedRate!==''&&[data.rate,data.expectedRate].every(v=>+v>=0&&+v<=100))
+  const normalized=()=>({...data,rate:+data.rate,expectedRate:+data.expectedRate,name:data.name.trim()})
+  const commit=async()=>{
+    if(!ready||busy)return
     setBusy(true)
     try{
-      await onImport(links.rows?{...data,rate:+data.rate,expectedRate:+data.expectedRate,name:data.name.trim()}:parsed)
+      await onImport(links.rows?normalized():parsed)
       onClose()
-    }catch(e){setError(e.message)}finally{setBusy(false)}
+    }catch(e){review(null);setError(e.message)}finally{setBusy(false)}
   }
-  if(preview)return <RepairPreview project={preview} binding={links.rows} onBack={()=>review(null)} close={onClose} onStandard={()=>{review(null);mode(false)}}/>
-  return <Overlay title={repair?'Excel 智能识别与原表整改':'导入报价'} subtitle={repair?'01 识别工作表与表头　→　02 核对修订　→　03 下载原格式副本':'识别报价单、点位清单与价格表，可分开添加。'} icon={FileSpreadsheet} onClose={onClose}
+  const submit=()=>{
+    if(!ready||busy)return
+    if(!repair){commit();return}
+    if(practice)practice.advance({binding:links.rows,repairProject:normalized()})
+    else review({p:normalized(),original:writable})
+  }
+  if(preview)return preview.original?
+    <RepairPreview project={preview.p} binding={links.rows} onBack={()=>review(null)} close={onClose} onStandard={()=>{review(null);mode(false)}}/>:
+    <StandardRepair project={preview.p} company={company} back={()=>review(null)} close={onClose} work={commit}/>
+  return <Overlay title={repair?'Excel 智能识别与原表整改':practice?'导入报价':'AI 智能导入'} subtitle={repair?'识别报价并核对修改位置，确认后下载新副本。':practice?'识别报价单、点位清单与价格表，可分开添加。':'在本机识别表头、匹配字段，支持同一张表内的多个报价区域。'} icon={FileSpreadsheet} onClose={onClose}
     footer={<>
-      <span className="qs-private"><LockKeyhole size={14}/>仅在本机解析 · 不修改原文件</span>
+      {check&&entries.length>0&&active.length>0?<label className="sm-check">
+        <input type="checkbox" checked={confirmed} onChange={e=>confirm(e.target.checked)}/>
+        {quotes.length?'我已核对区域、列和税率':'确认替换当前项目的核验资料'}
+      </label>:<span className="qs-private"><LockKeyhole size={14}/>仅在本机解析 · 不修改原文件</span>}
       <button type="button" className="qs-action" onClick={onClose}>取消</button>
-      <button type="button" className="qs-action qs-primary" disabled={!ready||busy} onClick={submit}>
+      {!practice&&!repair&&links.rows&&<button type="button" className="qs-action sm-preview" disabled={!ready||busy} onClick={()=>review({p:normalized(),original:false})}>预览整改</button>}
+      <button data-coach="verify" type="button" className="qs-action qs-primary" disabled={!ready||busy} onClick={submit}>
         {repair?'预览整改':active.length&&!links.rows?'更新当前项目':'导入并核验'} <ArrowRight size={16}/>
       </button>
     </>}>
-    <div className="qs-addbar">
+    {practice?<div className="practice-file">
+      <FileSpreadsheet size={23}/><div><b>{repair?'江畔书展 · 原表练习.xlsx':'江城创意节 · 报价练习.xlsx'}</b><small>{entries.length?'已识别报价单、点位清单和价格表':'内置练习表 · 3 张工作表 · 无需选择文件'}</small></div>
+      {!entries.length?<button data-coach="load" type="button" className="qs-action qs-primary" disabled={busy} onClick={loadPractice}>{busy?'正在加载…':'载入练习表'}</button>:<Check/>}
+    </div>:<><div className="qs-addbar">
       <div className="qs-switch">
-        <button type="button" aria-pressed={!paste&&!repair} onClick={()=>{mode(false);setPaste(false);setError('')}}><FileUp size={16}/>Excel 文件</button>
+        <button type="button" aria-pressed={!paste&&!repair} onClick={()=>{mode(false);setPaste(false);setError('')}}><Sparkles size={16}/>智能识别</button>
         <button type="button" aria-pressed={paste} onClick={()=>{mode(false);setPaste(true);setError('')}}><ClipboardPaste size={16}/>粘贴表格</button>
         <button type="button" aria-pressed={repair} onClick={()=>{mode(true);setPaste(false);setError('')}}><FileSpreadsheet size={16}/>原表整改</button>
       </div>
       {repair?<a href={sampleBook} className="original-link" download="07-复杂表头-原表整改演示.xlsx"><Download size={15}/>下载整改样例</a>:<button type="button" className="qs-link" disabled={busy} onClick={template}><Download size={15}/>下载三表模板</button>}
     </div>
-    <input ref={input} type="file" accept=".xlsx" multiple hidden onChange={e=>upload([...e.target.files])}/>
+    <input ref={input} type="file" accept=".xlsx,.xls,.csv" multiple hidden onChange={e=>upload([...e.target.files])}/>
     {paste?<div className="qs-paste">
       <textarea value={source} onChange={e=>setSource(e.target.value)} aria-label="粘贴表格" placeholder={'从 Excel 复制表头和明细，每次一张表。例如：\n点位\t物料名称\t数量\t单位\t单价\n舞台\t易拉宝\t2\t个\t80'}/>
       <button type="button" className="qs-action" onClick={pasteNow} disabled={!source.trim()}>识别表格</button>
-    </div>:<button type="button" className={'qs-drop'+(drag?' qs-drag':'')+(sheets.length?' qs-slim':'')}
+    </div>:<button type="button" className={'qs-drop'+(drag?' qs-drag':'')+(entries.length?' qs-slim':'')}
       disabled={busy} onClick={()=>input.current.click()}
       onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)}
       onDrop={e=>{e.preventDefault();setDrag(false);upload([...e.dataTransfer.files])}}>
-      <FileUp size={sheets.length?20:32}/>
-      <strong>{busy?'处理中…':sheets.length?'继续添加文件':'拖放 Excel 文件到此处，或点击选择'}</strong>
-      <span>支持多选 · .xlsx · 单个文件不超过 5 MB</span>
+      <FileUp size={entries.length?20:32}/>
+      <strong>{busy?'处理中…':entries.length?'继续添加文件':'拖入 Excel 或 CSV，或点击选择文件'}</strong>
+      <span>支持 .xlsx、.xls、.csv · 可多选 · 每个文件不超过 5 MB</span>
     </button>}
+    {!entries.length&&!paste&&!repair&&<button type="button" className="sm-try" disabled={busy} onClick={()=>{try{add([example()])}catch(e){setError(e.message)}}}>
+      <Sparkles size={16}/><b>试用双区报价</b><span>体验不同表头的自动匹配，无需上传文件</span><ArrowRight size={15}/>
+    </button>}
+    </>}
     {error&&<Note bad>{error}</Note>}
-    {repair&&<p className="original-hint">{sheets.length&&!links.rows?.sheet?.bytes?'请选择原始 .xlsx 报价工作表，粘贴内容仅适用于标准导入。':'原表模式只改报价工作表副本，保留其他工作表、合并单元格及样式。文件仅在浏览器内处理。'}</p>}
-    {!sheets.length?<div className="qs-guide">
+    {repair&&<p className="original-hint">{entries.length&&!writable?'当前来源不适合原表写回。可在预览后导出标准 .xlsx，不覆盖原文件。':'单个 .xlsx 报价表可保留原格式。.xls、CSV 和多区域明细会转为标准 Excel 副本。'}</p>}
+    {!entries.length?<div className="qs-guide">
       {Object.entries(groups).map(([key,g],i)=><div key={key}><b>0{i+1}</b><strong>{g.name}</strong>
         <p>{['至少包含物料、数量和单价。支持以米、厘米或毫米填写尺寸。','按点位核对物料与数量。可选，缺少时不检查漏项。','包含物料、单位与参考价。可选，缺少时不核验单价。'][i]}</p></div>)}
     </div>:<>
+      {!practice&&<Sources inspect={inspect} entries={entries} selected={selected} select={select} change={change} rateWarning={rateWarning}/>}
       <div className="qs-tabs">
-        {Object.entries(groups).map(([k,g])=><button type="button" key={k} aria-pressed={type===k} onClick={()=>setType(k)}>
+        {Object.entries(groups).map(([k,g])=><button type="button" key={k} aria-pressed={type===k} onClick={()=>{setType(k);pick('')}}>
           {g.name}{links[k]&&<Check size={15}/>}
         </button>)}
-        <button type="button" className="qs-clear" onClick={()=>{setSheets([]);setLinks({});setOptions({});setType('rows');setError('')}}>清空重选</button>
+        <button type="button" className="qs-clear" disabled={busy} onClick={()=>{store([]);reset();setType('rows');pick('')}}>清空重选</button>
       </div>
-      <SourceMap type={type} sheets={sheets} b={links[type]} onBind={b=>{setLinks({...links,[type]:b});setOptions({});setError('')}}/>
+      <SourceMap {...{inspection,type,entries,selected,select,change,practice}}/>
       {validation?<Note bad>{validation}</Note>:data&&(links.rows?
         <div className="qs-confirm">
-          <p>{repair?'已识别 · '+links.rows.sheet.name:'新建独立项目'} · {data.rows.length} 条明细 · {data.points.length} 条点位 · {data.prices.length} 条价格</p>
+          <p>{repair&&writable?'原表副本 · '+links.rows.sheet.name:'新建独立项目'} · {data.rows.length} 条明细 · {data.points.length} 条点位 · {data.prices.length} 条价格</p>
           <div className="qs-options">
             <label>项目名称<input value={data.name} onChange={e=>setOptions({...options,name:e.target.value})}/></label>
-            <label>计价口径<select value={data.inclusive?'in':'ex'} onChange={e=>setOptions({...options,inclusive:e.target.value==='in'})}>
+            <label>计价口径<select value={data.inclusive?'in':'ex'} onChange={e=>updateOptions({inclusive:e.target.value==='in'})}>
               <option value="ex">未税单价</option><option value="in">含税单价</option>
             </select></label>
-            <label>原税率 (%)<input type="number" step="any" min="0" max="100" value={data.rate} onChange={e=>setOptions({...options,rate:e.target.value})}/></label>
-            <label>约定税率 (%)<input type="number" step="any" min="0" max="100" value={data.expectedRate} onChange={e=>setOptions({...options,expectedRate:e.target.value})}/></label>
+            <label className={rateWarning?'sm-field':''}>原税率 (%)<input type="number" step="any" min="0" max="100" value={data.rate} onChange={e=>updateOptions({rate:e.target.value})}/></label>
+            <label>约定税率 (%)<input type="number" step="any" min="0" max="100" value={data.expectedRate} onChange={e=>updateOptions({expectedRate:e.target.value})}/></label>
           </div>
+          {references.length>0&&<label className="sm-ref">
+            <input type="checkbox" checked={pricing} onChange={ev=>{setPricing(ev.target.checked);confirm(false)}}/>
+            <span><strong>使用企业参考价</strong>　匹配到 {references.length} 种同名、同单位物料
+              <small>仅用于核对，不覆盖原报价。请确认物料库已更新，且含税口径一致。</small></span>
+          </label>}
+          {!practice&&(!data.points.length||!data.prices.length)&&<p className="sm-absent">{[!data.points.length?'未导入点位清单，暂不核验漏项':'',!data.prices.length?'未导入价格表，暂不比对参考单价':''].filter(Boolean).join('；')}。</p>}
           <p className="qs-hint">请核对税率与计价单位。未匹配单位时，有长宽按平方米、仅有长按米、其他按个计；留空金额自动核算。</p>
         </div>:<Note>仅替换当前项目「{project.name}」的{active.map(k=>groups[k].name+'（'+parsed[k].length+' 条）').join('、')}，原报价明细保留。</Note>)}
     </>}
   </Overlay>
 }
 
-export function PreviewDialog({project:p,company:c={},onClose}){
+export function PreviewDialog({project:p,company:c={},onClose,onDownloaded}){
   const a=useMemo(()=>audit(p),[p]),block=clientStatus(p,a)
   const logo=useMemo(()=>companyLogo(c.logo),[c.logo])
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[ok,setOk]=useState(false)
@@ -220,7 +239,7 @@ export function PreviewDialog({project:p,company:c={},onClose}){
   async function save(){
     if(stop)return
     setBusy(true);setError('')
-    try{await downloadWorkbook(p,c,'client')}
+    try{await downloadWorkbook(p,c,'client');onDownloaded?.()}
     catch(e){setError(e.message)}finally{setBusy(false)}
   }
   const print=()=>{
@@ -231,7 +250,7 @@ export function PreviewDialog({project:p,company:c={},onClose}){
   return <Overlay title="客户版预览" subtitle="仅保留对外报价，不含参考价、内部核验记录及模型建议。" onClose={onClose} icon={FileSpreadsheet}
     footer={<><button type="button" className="qs-action qs-first" onClick={onClose}>返回核验</button>
       <button type="button" disabled={stop} className="qs-action" onClick={print}><Printer size={16}/>打印 / PDF</button>
-      <button type="button" disabled={stop} className="qs-action qs-primary" onClick={save}><Download size={16}/>{busy?'导出中…':'导出客户版 Excel'}</button></>}>
+      <button data-coach="export" type="button" disabled={stop} className="qs-action qs-primary" onClick={save}><Download size={16}/>{busy?'导出中…':'导出客户版 Excel'}</button></>}>
     {error&&<Note bad>{error}</Note>}
     {block?<Note bad>{block} 以下为待修订预览。</Note>:confirm?<label className="qs-ack">
       <input type="checkbox" checked={ok} onChange={e=>setOk(e.target.checked)}/>

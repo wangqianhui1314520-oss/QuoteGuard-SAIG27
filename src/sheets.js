@@ -1,6 +1,7 @@
 import {audit,money} from './engine.js'
 import Decimal from 'decimal.js'
 import {formulaResult} from './formulaCheck.js'
+import {isCostHeader} from './semantic.js'
 // 工作簿只在本机解析；不调用网络、不求值公式、不沿用外部链接。
 let excel
 async function library() {
@@ -97,7 +98,7 @@ export async function readSheets(data,options={}) {
         // 横向合并的标题不重复读取；纵向合并的点位沿用该组首行。
         if(cell.type===1){
           if(cell.master.col!==k){
-            if(n<=50&&k<=120)headerParents[n+':'+k]=cell.master.col
+            if(n<=2500&&k<=120)headerParents[n+':'+k]=cell.master.col
             if(k-cell.master.col>=2)mergedLines[n]=true
             return
           }
@@ -144,7 +145,7 @@ const labels = {
   width:'宽|宽度|高度|高|纵向尺寸|width|height|w|h',
   spec:'尺寸|规格|规格尺寸|长×宽|长x宽|长宽|宽×高|长×高|规格型号|成品尺寸|画面尺寸|制作尺寸|单件尺寸|size|spec|dimensions',
   qty:'数量|件数|计价量|件数/数量|需求数量|数量/件数|个数|应有数量|需求量|计划数量|面数|总面积|面积|总数量|应报数量|套数|合计数量|计量数量|计价数量|制作数量|实际数量|所需数量|报价数量|需求件数|需求数|所需件数|数目|总件数|张数|份数|合计面积|计费面积|qty|count|quantity|unitsrequired|quantityrequired',
-  price:'单价|参考单价|参考价|标准单价|标准价|含税单价|未税单价|不含税单价|税前单价|报价单价|价格|报价|销售单价|单价/元|未税价格|单价含税|单价未税|单价不含税|计价单价|税后单价|综合单价|单项价格|基准价|参考价格|标准价格|基准单价|执行单价|协议单价|价格标准|标价|price|unitprice|referenceprice|unitcost',
+  price:'单价|参考单价|参考价|标准单价|标准价|含税单价|未税单价|不含税单价|税前单价|报价单价|价格|报价|销售单价|单价/元|未税价格|单价含税|单价未税|单价不含税|计价单价|税后单价|综合单价|单项价格|基准价|参考价格|标准价格|基准单价|执行单价|协议单价|价格标准|标价|price|unitprice|referenceprice',
   amount:'金额|小计|合计|行金额|总金额|行小计|行合计|小计金额|报价金额|总价|含税金额|未税金额|单项金额|金额小计|合计金额|合价|报价合计|含税合价|不含税金额|不含税合价|未税合价|费用小计|项目金额|amount|subtotal|total|lineamount|linetotal|totalprice',
   rate:'税率|税点|税率%|税点%|增值税率|增值税税率|报价税率|适用税率|税率百分比|taxrate|vat|vatrate'
 }
@@ -153,28 +154,46 @@ const head = value => norm(value).replace(/\([^)]*\)|【[^】]*】|〔[^〕]*〕
   .replace(/(?:[￥¥]|\/?元(?:\/.+)?$|\/?(?:cny|rmb)(?:\/.+)?$)/g,'')
 const lookup = new Map(Object.entries(labels).flatMap(([field,aliases])=>aliases.split('|').map(label=>[head(label),field])))
 const headerUnit=/^[(\[]?(?:m|mm|cm|m2|m²|平方米|平米|厘米|毫米|米|元(?:\/\S+)?|人民币|cny|rmb|%|件|套|张|个|块|组|台)[)\]]?$/
-function identify(value) {
+// 计价模型中 length、width 分别代表第一边、第二边。宽高组合与长宽组合
+// 不能共用「宽」的单列优先级；仅在两条轴各有且仅有一列时调整映射。
+function axis(value){
+  const key=head(value).replace(/[/_-]?(?:mm|cm|m|毫米|厘米|米)$/,'')
+    .replace(/^(?:画面|成品|制作|物料)(?:净)?/,'')
+  if(/^(?:宽度?|width|w)$/.test(key))return 'w'
+  if(/^(?:高度?|height|h)$/.test(key))return 'h'
+}
+export function identify(value) {
+  if(isCostHeader(value))return
   const key=head(value).replace(/[_.。]+$/,'')
   const exact=lookup.get(key)
   if(exact)return exact
+  const unqualified=key.replace(/^(?:不含税|未含税|未税|含税|税前|税后)|(?:不含税|未含税|未税|含税|税前|税后)$/,'')
+  if(unqualified!==key&&['price','amount'].includes(lookup.get(unqualified)))return lookup.get(unqualified)
+  if(axis(value))return 'width'
+  if(/^(?:规格|尺寸|规格尺寸)?(?:宽[×x✕✖]?高|长[×x✕✖]?[宽高]|w[×x✕✖]?h|l[×x✕✖]?[wh])(?:[/_-]?(?:mm|cm|m|毫米|厘米|米))?$/.test(key))return 'spec'
   const short=key.replace(/^(长|长度|高|高度|宽|宽度|length|width|height|规格尺寸|规格|尺寸|面积|总面积)[/_-]?(?:m2?|mm|cm|厘米|毫米|米|平方米)$/,'$1')
   if(lookup.has(short))return lookup.get(short)
   const parts=key.split(/[\/、|]/).map(k=>lookup.get(k)).filter(Boolean)
   if(parts.length&&parts.every(x=>x===parts[0]))return parts[0]
 }
 function headerFields(headers) {
-  const fields={},scores={}
+  const fields={},scores={},sides=[]
   headers.forEach((value,j)=>{
     const f=identify(value)
     if(!f)return
+    if(f==='width')sides.push(j)
     const key=head(value)
     const priority=f==='qty'&&/^(计价量|面积|总面积|合计面积|计费面积)$/.test(key)?0:
       key===titleOf(f)?3:f==='name'&&/^(项目|项目名称|品类|明细)$/.test(key)?1:2
     if(fields[f]==null||priority>scores[f]){fields[f]=j;scores[f]=priority}
   })
+  if(fields.length==null&&sides.length===2){
+    const w=sides.find(j=>axis(headers[j])==='w'),h=sides.find(j=>axis(headers[j])==='h')
+    if(w!=null&&h!=null){fields.length=w;fields.width=h}
+  }
   return fields
 }
-const grouping=/^(规格|成品|计量|尺寸|规格尺寸|物料|物料信息|项目|项目资料|基本信息|费用|金额|报价|报价信息|价格|报价明细|单价|含税|未税|不含税|计价|尺寸信息)$/
+const grouping=/^(规格|成品|计量|尺寸|规格尺寸|物料|物料信息|项目|项目资料|基本信息|费用|金额|报价|报价信息|价格|报价明细|单价|含税|未税|不含税|计价|尺寸信息|成本|采购|销售|对客|税前|税后)$/
 function headerLike(row){
   const values=row.filter(nonempty)
   if(!values.length||values.some(v=>typeof v==='number'||/^[¥￥]?\d+([.,]\d+)*%?$/.test(norm(v))))return false
@@ -199,7 +218,10 @@ function composeHeader(sheet,i) {
           const unit=norm(up).match(/(?:mm|cm|毫米|厘米)(?=[)\]]?$)/)?.[0]
           if(unit&&!/(mm|cm|m|米)/.test(norm(down)))return down+' ('+unit+')'
         }
-        if(identify(down)==='price'&&/^(不含税|含税|未税)$/.test(head(up)))return up+down
+        if(['price','amount'].includes(identify(down))){
+          if(isCostHeader(up+down))return up+down
+          if(/^(不含税|含税|未税|税前|税后)$/.test(head(up)))return up+down
+        }
         return down
       })
       headers=next;start=k
@@ -218,18 +240,18 @@ export function binding(sheet, index) {
       b.sheet.rows[b.index].some(x=>headerUnit.test(norm(x))))?b:best,undefined)
 }
 
-export function assignSources(sources,base={}) {
+export function assignSources(sources,base={},bind=binding) {
   const next={...base},scores={}
   for(const sheet of sources){
     if(/核验报告|核验记录|导入说明|操作说明|异常清单|修订记录|整改记录|调整记录/.test(sheet.name))continue
-    const b=binding(sheet)
+    const b=bind(sheet)
     if(!b||sheet.rows.length<=b.index+1)continue
     const f=b.fields
     const prices=/价格表|物料库|基准价|单价表|价目表|标准价格|价格库|参考价|标准价|报价库|单价库|价格清单|price.?list|catalog/i.test(sheet.name)
     const points=/点位|需求|清单对照|布置清单|布点|场地清单|requirements?|locations?/i.test(sheet.name)
     const quote=/报价|明细|费用清单|预算|结算|quotation|quote|estimate/i.test(sheet.name)
-    const type=prices?'prices':points&&!quote?'points':quote?'rows':
-      f.qty==null&&f.price!=null?'prices':f.qty!=null&&f.price==null&&f.amount==null?'points':'rows'
+    const type=sheet.region?.kind|| (prices?'prices':points&&!quote?'points':quote?'rows':
+      f.qty==null&&f.price!=null?'prices':f.qty!=null&&f.price==null&&f.amount==null?'points':'rows')
     if(base[type]||Object.keys(f).length<2)continue
     const hits=groups[type].required.filter(key=>f[key]!=null).length
     // 不能让无关封面、通讯录、明细汇总抢占真实工作表；始终可通过下拉框手选。
@@ -331,12 +353,23 @@ export function metaPositions(b){
   }
   return positions
 }
-function parseMeta(b){
+function taxBasis(value){
+  const label=norm(value)
+  if(/未税|税前|不含税|未含税|除税|excl(?:uding)?\.?(?:vat|tax)/.test(label))return false
+  if(/含税|税后|价税合一|incl(?:uding)?\.?(?:vat|tax)/.test(label))return true
+}
+export function basisConflict(b){
+  const headers=b.headers??b.sheet.rows[b.index]
+  const price=taxBasis(headers[b.fields.price]),amount=taxBasis(headers[b.fields.amount])
+  if(price!=null&&amount!=null&&price!==amount)
+    return '单价与金额的含税口径不一致，请选择同一口径的列，或将金额设为「不使用」后复算。'
+}
+export function parseMeta(b){
   const result={}
   const rates=new Set()
   for(const {field,value:raw,where:at,line} of metaEntries(b)){
     if(line)rates.add(parseRate(raw,at))
-    else if(field==='inclusive')result.inclusive=/^(是|含税|价税合一|true|1)/i.test(text(raw))
+    else if(field==='inclusive')result.inclusive=taxBasis(raw)??/^(是|true|1)/i.test(text(raw))
     else if(['rate','expectedRate'].includes(field))result[field]=parseRate(raw,at)
     else if(['net','tax','total'].includes(field))result[field]=numeric(raw,at)
     else if(field==='date'){
@@ -347,11 +380,13 @@ function parseMeta(b){
   if(rates.size>1)throw Error('明细包含多种税率，请按税率分开导入。')
   if(rates.size&&result.rate!=null&&!rates.has(result.rate))throw Error('明细税率与报价汇总税率不一致，请核实后导入。')
   if(rates.size)result.rate=[...rates][0]
-  const priceHeader=norm((b.headers??b.sheet.rows[b.index])[b.fields.price])
-  if(result.inclusive==null){
-    if(/未税|税前|不含税/.test(priceHeader))result.inclusive=false
-    else if(/含税|税后/.test(priceHeader))result.inclusive=true
-  }
+  const conflict=basisConflict(b)
+  if(conflict)throw Error(b.sheet.name+'：'+conflict)
+  const headers=b.headers??b.sheet.rows[b.index]
+  const basis=taxBasis(headers[b.fields.price])??taxBasis(headers[b.fields.amount])
+  if(basis!=null&&result.inclusive!=null&&result.inclusive!==basis)
+    throw Error(b.sheet.name+'：单价或金额列与表内声明的含税口径不一致，请核对列和原表声明。')
+  if(basis!=null)result.inclusive=basis
   return result
 }
 
@@ -363,6 +398,21 @@ function dimension(value,header,where){
   const m=s.match(/(mm|cm|m|毫米|厘米|米)$/)
   const x=numeric(m?s.slice(0,-m[0].length):value,where)
   return x/scale(m?m[0]:norm(header))
+}
+
+function specDimensions(value,header){
+  const parts=text(value).normalize('NFKC').toLowerCase().replace(/\s+/g,'').split(/[×*x✕✖]/)
+  if(parts.length!==2)return
+  const side=/^((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)(mm|cm|m|毫米|厘米|米)?$/
+  const first=parts[0].replace(/^[长宽lw]:?/,'').match(side)
+  const second=parts[1].replace(/^[宽高wh]:?/,'').match(side)
+  if(!first||!second)return
+  // 单元格末尾的单位适用于整组；分轴标注如「宽(mm)×高(cm)」需分别换算。
+  const sides=text(header).normalize('NFKC').toLowerCase().split(/[×*x✕✖]/)
+  const separate=sides.length===2&&sides.every(s=>/(?:mm|cm|m|米)/.test(s))
+  const shared=second[2]||first[2]||norm(header)
+  return [first,second].map(([,value,unit],i)=>
+    Number(value.replaceAll(',',''))/scale(unit||(separate?sides[i]:shared)))
 }
 
 export function records(type,b){
@@ -384,13 +434,9 @@ export function records(type,b){
       outRow.place=text(cell('place'))
       outRow.length=dimension(cell('length'),header[fields.length],at+' 长度')
       outRow.width=dimension(cell('width'),header[fields.width],at+' 宽度')
-      if(!outRow.length&&!outRow.width&&cell('spec')){
-        const s=text(cell('spec')).normalize('NFKC').toLowerCase().replace(/\s+/g,'')
-          .match(/^(\d+(?:\.\d+)?)(mm|cm|m|毫米|厘米|米)?[×*x✕✖](\d+(?:\.\d+)?)(mm|cm|m|毫米|厘米|米)?$/)
-        if(s){
-          outRow.length=+s[1]/scale(s[2]||s[4]||norm(header[fields.spec]))
-          outRow.width=+s[3]/scale(s[4]||s[2]||norm(header[fields.spec]))
-        }
+      if(outRow.length===''&&outRow.width===''&&cell('spec')){
+        const dims=specDimensions(cell('spec'),header[fields.spec])
+        if(dims)[outRow.length,outRow.width]=dims
       }
       const qtyHead=head(header[fields.qty])
       outRow.qty=numeric(cell('qty'),at+' 数量')

@@ -1,4 +1,4 @@
-import React,{memo,useCallback,useDeferredValue,useMemo,useRef,useState} from 'react'
+import React,{memo,useCallback,useDeferredValue,useMemo,useRef,useState,useEffect} from 'react'
 import {Check,Plus,Trash2,RotateCcw,ChevronLeft,ChevronRight,ClipboardPaste,ScanLine} from 'lucide-react'
 import {Modal,blankRow,has,unitList,yuan} from './shared'
 import {audit} from './engine'
@@ -53,7 +53,7 @@ const QuickRow=memo(function QuickRow({r,original,index,onChange,remove}){
     {columns.map(([key,label],col)=>{
       const v=r[key]??''
       return <td key={key} className={(col>=3?'qe-dec ':'')+(diff(v,original?.[key])?'qe-mod':'')}>
-        <input aria-label={'第 '+(index+1)+' 行'+label} data-pos={index+':'+col}
+        <input data-coach={index===1&&key==='amount'?'amount':undefined} aria-label={'第 '+(index+1)+' 行'+label} data-pos={index+':'+col}
           list={key==='unit'?'qe-units':undefined} inputMode={col>=3?'decimal':'text'}
           placeholder={key==='amount'?'自动':key==='price'?'待补价':key==='name'?'填写物料':'—'}
           autoComplete="off" value={v} maxLength={col>=3?32:120}
@@ -64,9 +64,19 @@ const QuickRow=memo(function QuickRow({r,original,index,onChange,remove}){
   </tr>
 })
 
-export function QuickEdit({project,close,save,models=[]}){
-  const [draft,set]=useState(project),[page,go]=useState(0),[error,warn]=useState(''),[hint,tip]=useState('')
+export function QuickEdit({project,close,save,models=[],practice}){
+  const [draft,set]=useState(practice?.draft||project),[page,go]=useState(0),[error,warn]=useState(''),[hint,tip]=useState('')
   const grid=useRef(null),rows=draft.rows
+  useEffect(()=>{
+    if(practice?.step==='amount'&&/^480(?:\.0{1,2})?$/.test(normalize(draft.rows[1]?.amount))){
+      practice.advance({draft})
+    }
+  },[draft,practice])
+  function clearTotals(){
+    const next={...draft,net:'',tax:'',total:'',upper:''}
+    set(next);preview(null);warn('');tip('已清空手填汇总和大写，将自动计算。')
+    if(practice?.step==='auto')practice.advance({draft:next})
+  }
   const original=useMemo(()=>new Map(project.rows.map(r=>[r.id,r])),[project])
   const pages=Math.max(1,Math.ceil(rows.length/PAGE))
   const delayed=useDeferredValue(draft)
@@ -121,6 +131,7 @@ export function QuickEdit({project,close,save,models=[]}){
     const s=e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').replace(/\n+$/,'')
     if(!/[\t\n]/.test(s))return
     e.preventDefault();tip('')
+    if(practice)return warn('练习时请只输入一个金额。')
     if(s.length>1000000)return warn('粘贴内容过长，请拆分或改用 Excel 导入。')
     const [i,j]=e.target.dataset.pos.split(':').map(Number)
     const matrix=s.split('\n').map(line=>line.split('\t'))
@@ -167,7 +178,7 @@ export function QuickEdit({project,close,save,models=[]}){
     footer={<>
       <span className="qe-foot push">{error?<span role="alert" className="red">{error}</span>:hint?<span role="status">{hint}</span>:<>当前含税{calc.complete?'合计':'暂计'} <strong>{yuan(calc.total)}</strong></>}</span>
       <button type="button" className="btn" onClick={close}>取消</button>
-      <button type="button" className="btn primary" onClick={submit}><Check/>保存并核验</button>
+      <button data-coach="save" type="button" className="btn primary" onClick={submit}><Check/>保存并核验</button>
     </>}>
     <div className="qe" ref={grid}>
       <div className="spread qe-bar">
@@ -195,7 +206,7 @@ export function QuickEdit({project,close,save,models=[]}){
       </div>
       <div className="spread qe-bar">
         <div className="row"><b>原单汇总</b><small>{project.inclusive?'含税单价':'未税单价'} · 约定税率 {has(project.expectedRate)?project.expectedRate+'%':'未设置'}</small></div>
-        <button className="text-btn" onClick={()=>{set({...draft,net:'',tax:'',total:'',upper:''});preview(null);warn('');tip('已清空手填汇总和大写，将自动计算。')}}>汇总改为自动</button>
+        <button data-coach="auto" className="text-btn" onClick={clearTotals}>汇总改为自动</button>
       </div>
       <div className="qe-summary">
         {labels.map(([k,label])=><label key={k} className="field">{label}

@@ -7,10 +7,6 @@
 .judge-nav .judge-guide{margin-left:auto}
 .judge-nav button:nth-last-child(-n+2){background:white;border-color:var(--line);color:#395558}
 .judge-nav button:nth-last-child(-n+2):hover{background:var(--wash)}
-.tour{padding:16px 24px 22px}
-.tour h3{font-size:15px;margin:8px 0;color:var(--deep)}
-.tour p{font-size:14px;color:#465c63;line-height:1.8;margin:6px 0 17px}
-.tour p:last-of-type{font-size:13px;color:var(--green);background:#eef8f5;padding:10px 14px;border-radius:8px}
 .inspect{--gutter:clamp(15px,1.4vw,23px);scrollbar-width:thin;scrollbar-color:#c4d7d1 transparent;scroll-padding-top:64px}
 .inspect .ins-head{min-height:55px;padding:12px var(--gutter);background:linear-gradient(108deg,#effaf6,#fff 80%);border-bottom:0;border-radius:14px 14px 0 0;gap:4px}
 .ins-head h2{white-space:nowrap;font-size:17px}

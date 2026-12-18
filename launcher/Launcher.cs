@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using System.Reflection;
 [assembly:AssemblyTitle("报价卫士")]
 [assembly:AssemblyProduct("QuoteGuard")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.2.0.0")]
 internal sealed class Studio:Form
 {
     [DllImport("user32.dll")] private static extern bool SetProcessDPIAware();
@@ -20,7 +20,7 @@ internal sealed class Studio:Form
     static Process owned;
     static object gate=new object();
     static bool stopping;
-    Button launch;
+    Button launch,judge;
     Label status,detail;
     System.Windows.Forms.Timer pulse=new System.Windows.Forms.Timer();
     static bool Ready()
@@ -90,28 +90,29 @@ internal sealed class Studio:Form
         catch {MessageBox.Show(this,"请手动打开："+target,"报价卫士",MessageBoxButtons.OK,MessageBoxIcon.Information);}
     }
     void Running(bool live){
-        launch.Enabled=live;status.ForeColor=live?Brand:Color.FromArgb(174,78,37);
+        launch.Enabled=judge.Enabled=live;status.ForeColor=live?Brand:Color.FromArgb(174,78,37);
         status.Text=live?"●   工作台已就绪":"●   连接已中断";
         detail.Text=live?(IsOwner()?"保留此窗口即可使用。退出前请确认报价已保存。":"已连接现有服务。退出此窗口不会中断原服务。"):"请确认报价已保存，关闭此窗口后重新启动。";
     }
     Studio()
     {
         SuspendLayout();
-        Text="报价卫士  ·  QuoteGuard"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text="报价卫士  ·  QuoteGuard 1.2.0"; Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         AutoScaleDimensions=new SizeF(96F,96F);AutoScaleMode=AutoScaleMode.Dpi;
         StartPosition=FormStartPosition.CenterScreen;
         FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
         ClientSize=new Size(468,276);BackColor=Color.White;
         Controls.Add(new PictureBox{Left=24,Top=22,Width=47,Height=47,SizeMode=PictureBoxSizeMode.Zoom,Image=Emblem.Draw(128)});
         Caption("报价卫士",78,15,124,34,22,Ink,true);
-        Caption("QuoteGuard   /   企业本机服务",79,46,306,22,13,Sub,false);
+        Caption("QuoteGuard 1.2.0   /   企业本机服务",79,46,306,22,13,Sub,false);
         status=Caption("●   正在启动…",286,25,158,36,14,Brand,true);
         status.TextAlign=ContentAlignment.MiddleRight;
         Label endpoint=Caption("  "+Url,26,88,416,40,15,Ink,true);endpoint.BackColor=Pale;
         detail=Caption("正在检查本机服务，请稍候。",26,132,420,56,13,Sub,false);
-        launch=ActionButton("打开工作台",26,205,154,true,delegate{Open(Url);});launch.Enabled=false;
-        ActionButton("交付资料",190,205,124,false,delegate{Open(Path.Combine(Home,"交付资料"));});
-        ActionButton("安全退出",324,205,118,false,delegate{Close();});
+        launch=ActionButton("打开工作台",26,205,116,true,delegate{Open(Url);});launch.Enabled=false;
+        judge=ActionButton("评委体验",150,205,96,false,delegate{Open(Url+"/#judge");});judge.Enabled=false;
+        ActionButton("交付资料",254,205,96,false,delegate{Open(Path.Combine(Home,"交付资料"));});
+        ActionButton("安全退出",358,205,84,false,delegate{Close();});
         pulse.Interval=5500;
         pulse.Tick+=async delegate{pulse.Stop();bool ready=await Task.Run(new Func<bool>(Ready));if(!IsDisposed){Running(ready);pulse.Start();}};
         Shown+=async delegate{

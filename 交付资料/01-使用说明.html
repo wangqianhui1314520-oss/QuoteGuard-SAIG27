@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>报价卫士 · 物料清单和报价自动核算 | 使用说明</title>
+<title>报价卫士 · 使用说明 v1.2.0 | 报价核验与智能导入</title>
 <style>
 @page{size:A4;margin:0}
 *{box-sizing:border-box}
@@ -51,6 +51,33 @@ td:first-child{font-weight:600}
 footer{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--sub)}
 .badge{gap:6px;color:var(--green);font-weight:600}
 .badge svg{width:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+article{display:flex;flex-direction:column}
+main{flex:1}
+article+article{break-before:page}
+.steps b{white-space:nowrap}
+.lead{line-height:1.7}
+.ref{font-weight:600;color:var(--green);white-space:nowrap}
+.test td:first-child,.test th:first-child{width:25%}
+.test td:nth-child(2),.test th:nth-child(2){width:auto}
+.test td:last-child,.test th:last-child{width:19%}
+.test td:last-child{color:var(--green);font-size:15px}
+.second section{margin-top:16px}
+.second .split p{font-size:13.5px}
+@media screen and (max-width:800px){
+  article{width:100%;min-height:auto;margin:0 0 18px;padding:22px 4vw}
+  h1{font-size:23px}.brand small,header>span{font-size:11px}
+  .split{grid-template-columns:1fr;gap:10px}
+  .split p+p{padding:0;border:0}
+  .totals,.bar,.cap,header,footer{align-items:flex-start;flex-wrap:wrap;gap:4px}
+  .steps p{grid-template-columns:1fr;gap:2px}
+  .bar span{display:none}
+  .amounts{flex-wrap:wrap;gap:6px}.amounts b{font-size:16px}
+  th,td{padding:6px 3px;font-size:13px}
+  .test td:last-child,.test th:last-child{width:24%;font-size:13px}
+  table{line-height:1.55}
+  .test td:first-child,.test th:first-child{width:26%}
+  .result{padding:11px}.result p{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -59,18 +86,19 @@ footer{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-si
  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 46" fill="none" aria-hidden="true"><defs><linearGradient id="a" x2=".6" y2="1"><stop stop-color="#14b696"/><stop offset="1" stop-color="#016554"/></linearGradient></defs><path d="m21 1 18 6v15q-1 14-18 23Q4 36 3 22V7z" fill="url(#a)"/><path d="m3 7 18 8 18-8-18-6z" fill="#41c6a9"/><path d="m11.6 22 6.3 6.5 13-13" stroke="white" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>报价卫士 <small>QuoteGuard</small></div>
  <span>SAIG　/　#27　活动与空间布置</span>
 </header>
-<div class="bar"><h1>物料清单和报价自动核算</h1><span>使用说明</span></div>
-<p>解压完整目录，双击 <strong>QuoteGuard.exe</strong>，保留启动窗口。浏览器未打开时访问 <a href="http://127.0.0.1:3727/">127.0.0.1:3727</a>。</p>
+<main>
+<div class="bar"><h1>跟着引导，核验第一张报价单</h1><span>使用说明　/　首次实操</span></div>
+<p class="lead">在 Windows 上完整解压，双击 <strong>QuoteGuard.exe</strong> 并保留启动窗口。浏览器未打开时访问 <a href="http://127.0.0.1:3727/">127.0.0.1:3727</a>。</p>
 <section>
- <h2><i>01</i> 从导入到出单</h2>
+ <div class="cap"><h2><i>01</i> 在欢迎窗点「开始练习」</h2><span>标准报价练习　/　<a href="http://127.0.0.1:3727/#guide">127.0.0.1:3727/#guide</a></span></div>
  <div class="steps">
-  <p><b>准备三张表</b><span>导入 .xlsx 文件或粘贴带表头的表格。报价单填物料、数量与单价；点位清单列出各区域应有的物料；价格表提供参考单价。核对列名、单位及税率后点「导入并核验」。</span></p>
-  <p><b>定位与修订</b><span>点物料名编辑原值，点异常行看右侧核验依据。确认后逐项采纳或批量修订。议定价可填原因保留。误改时从「导出报价」下的「修订记录」还原，导入的原文件不变。</span></p>
-  <p><b>交付客户</b><span>先解决错误，人工复核提示项和未核验项。点「导出报价」选「客户版 Excel / PDF」，预览后导出 Excel 或选「打印 / PDF」另存为 PDF。客户版不含参考价和内部核验记录。</span></p>
+  <p><b>导入练习表</b><span>跟着高亮点「导入 Excel」→「载入练习表」→「导入并核验」。练习用的是 02 号虚构样例，不影响正式项目。跳过后可点顶栏「新手引导」重练。</span></p>
+  <p><b>改一笔金额</b><span>点「快速编辑」，把第 2 行签到墙的<strong>填报金额</strong>从 600 改为 <strong>480</strong>，不要改单价。点「汇总改为自动」→「保存并核验」，合计和大写会跟着明细更新。</span></p>
+  <p><b>补漏与修订</b><span>点导视牌旁的「漏项」→「补入缺失物料」，再点「批量修订 2 项」。对照下表核实易拉宝数量和地毯单价，点「确认修订 2 项」→「客户预览」。</span></p>
  </div>
 </section>
 <section>
- <div class="cap"><h2><i>02</i> 试用样例：江城创意节 · 开幕式</h2><span>自拟报价　/　未税单价　/　税率 6%</span></div>
+ <div class="cap"><h2><i>02</i> 核对 5 处错漏：江城创意节 · 开幕式</h2><span>未税单价　/　约定税率 6%</span></div>
  <table>
  <thead><tr><th>核验位置</th><th>原单记录</th><th>核验依据与处理</th><th>未税变化</th></tr></thead>
  <tbody>
@@ -86,19 +114,67 @@ footer{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-si
  </div>
 </section>
 <section>
- <h2><i>03</i> 复算口径与现场复核</h2>
+ <h2><i>03</i> 复算时，用什么作依据？</h2>
  <div class="split">
-  <p><strong>计价与税额</strong>面积按长 × 宽 × 件数，延米按长 × 件数；有总量时留空尺寸。行金额四舍五入至分后求和。未税合计乘税率得税额；含税价拆税，不重复加税。</p>
-  <p><strong>独立检查错漏</strong>保持点位、参考价和约定税率不变，用「快速编辑」改明细、税额、合计和大写。金额留空则自动算。缺点位表不查漏项，缺价格表不核单价。</p>
+  <p><strong>明细按行取分，再汇总</strong>面积按长 × 宽 × 件数，延米按长 × 件数。已填总面积时，长宽留空。行金额四舍五入到分。未税合计乘税率得税额；含税单价要拆税，不再加税。</p>
+  <p><strong>数量看点位，单价看价格表</strong>点异常标签看核验依据。缺点位清单时不查漏项，缺参考价时不核对单价。「未核验」不等于「通过」。保留议定单价时请填写依据。</p>
  </div>
 </section>
 <section>
- <h2><i>04</i> 企业设置与数据边界</h2>
+ <h2><i>04</i> 交付客户，还是继续内部核验？</h2>
  <div class="split">
-  <p><strong>企业后台</strong>维护抬头、标志、备注和默认税率，物料库单独管理。新项目复制企业价格，已有项目单独核对参考价。本机数据目录应妥善保管，不随软件外发。</p>
-  <p><strong>模型选配</strong>断网可核验。添加模型后测试连接，再多选对照。云端只收预置指引请求或虚构样例。历史报价仅用本机规则或确认不转发数据的本机推理服务。</p>
+  <p><strong>对外：只发客户版</strong>修复错误，人工核对提示项。点「客户预览」→「导出客户版 Excel」，或用「打印 / PDF」另存为 PDF。客户版不含参考价、内部核验记录或模型建议。</p>
+  <p><strong>对内：留存核验依据</strong>点「导出报价」→「内部核验工作簿」，保留点位与价格表供复核。要保留原表版式，见下一页「原表整改」。误改后可撤销或还原历史版本。</p>
  </div>
 </section>
-<footer><span class="badge"><svg viewBox="0 0 20 22"><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3m-4 4v3"/></svg>本机工作台　/　仅供内部核验使用</span><span>QuoteGuard　·　01 / 01</span></footer>
+</main>
+<footer><span class="badge"><svg viewBox="0 0 20 22"><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3m-4 4v3"/></svg>练习只改副本　/　正式项目保持不变</span><span>QuoteGuard　v1.2.0　　01 / 02</span></footer>
+</article>
+<article class="second">
+<header>
+ <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 46" fill="none" aria-hidden="true"><defs><linearGradient id="b" x2=".6" y2="1"><stop stop-color="#14b696"/><stop offset="1" stop-color="#016554"/></linearGradient></defs><path d="m21 1 18 6v15q-1 14-18 23Q4 36 3 22V7z" fill="url(#b)"/><path d="m3 7 18 8 18-8-18-6z" fill="#41c6a9"/><path d="m11.6 22 6.3 6.5 13-13" stroke="white" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>报价卫士 <small>QuoteGuard</small></div>
+ <span>SAIG　/　#27　活动与空间布置</span>
+</header>
+<main>
+<div class="bar"><h1>智能导入：先核对来源，再导出副本</h1><span>使用说明　/　日常核验</span></div>
+<p class="lead">正式项目点「导入 Excel」。只想试用？启动后访问 <a href="http://127.0.0.1:3727/#smart">127.0.0.1:3727/#smart</a>，点<strong>「试用双区报价」</strong>。</p>
+<section>
+ <h2><i>01</i> 确认区域、列名与税率</h2>
+ <div class="steps">
+  <p><b>选文件</b><span>拖入 <strong>.xlsx、.xls、.csv</strong>，或用「粘贴表格」贴入带表头的区域。每次最多选 6 个文件，单个不超过 5 MB，每表最多 2,500 行、120 列。加密表和扫描件不适用。</span></p>
+  <p><b>管理来源</b><span>检查每个区域的用途：报价单、点位清单、价格表或不导入。相同用途会合并，不同项目请分开导入。只选部分区域时按所选明细重算，不把分区小计当作整单合计。</span></p>
+  <p><b>核对黄列</b><span>点黄色列名或「调整列对应关系」，核实物料、单位、数量与单价。检查含税口径、原税率和约定税率。口径或税率冲突时分开导入。按提示勾选「我已核对区域、列和税率」。</span></p>
+ </div>
+</section>
+<section>
+ <div class="cap"><h2><i>02</i> 用三份虚构报价复测</h2><span>每次只试一份　/　约定税率 6%</span></div>
+ <table class="test">
+ <thead><tr><th>来源</th><th>在「预览整改」里看什么</th><th>修订后含税</th></tr></thead>
+ <tbody>
+ <tr><td>内置 · 湖畔市集</td><td>双区共 4 行。导视立牌 2 块 × 80 元，190 元改为 160 元。</td><td>¥1,060.00</td></tr>
+ <tr><td>08 · 星光市集 .xls</td><td>有点位和参考价。改正行金额，补入漏报的台卡。</td><td>¥487.60</td></tr>
+ <tr><td>09 · 星光市集 .csv</td><td>只有报价明细。可复算金额，但没有点位依据来补台卡。</td><td>¥424.00</td></tr>
+ </tbody></table>
+ <div class="result">
+  <div class="totals"><strong>如何使用企业价？</strong><span>项目参考价与实际报价分开管理</span></div>
+  <p>正式导入无价格表的报价时，若物料库有同名、同单位的物料，核实含税口径后可勾选「使用企业参考价」。默认不勾，只引用匹配项。评委体验和练习不读取企业库。已有项目点「项目价格表」→「同步企业价格」会替换项目参考价。</p>
+ </div>
+</section>
+<section>
+ <div class="cap"><h2><i>03</i> 选对副本，两种方式都不覆盖原件</h2><span>原表练习　/　<a href="http://127.0.0.1:3727/#guide-repair">127.0.0.1:3727/#guide-repair</a></span></div>
+ <div class="split">
+  <p><strong>标准副本 · 对外客户版</strong>多区域、.xls 和 .csv 转为标准排版的 .xlsx。点「预览整改」，核实建议、金额与未核验项后点「确认导出新 Excel」。缺必填项时，先点「到工作台核验」。</p>
+  <p><strong>原表副本 · 仅供内部复核</strong>单个可回写的 .xlsx 报价表选「原表整改」→「预览整改」。核实写入位置与公式，点「确认导出整改副本」。副本保留其他工作表。07 号书展练习改 5 处，含税 <span class="ref">3,866.88 元</span>。</p>
+ </div>
+</section>
+<section>
+ <h2><i>04</i> 本机保存与隐私边界</h2>
+ <div class="split">
+  <p><strong>保存、退出与备份</strong>见「已保存至本机」后安全退出。升级前在「企业后台」→「数据备份」导出 JSON。恢复会替换工作区。明文备份和 data 目录请勿外发。</p>
+  <p><strong>离线可用，无需配置模型</strong>本机核算。远端模型只接收固定测试、通用指引请求或内置虚构样例。若需模型复核实际报价，只选确认不会转发数据的本机服务。</p>
+ </div>
+</section>
+</main>
+<footer><span class="badge"><svg viewBox="0 0 20 22"><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3m-4 4v3"/></svg>对外只发客户版　/　原表副本仅供内部复核</span><span>QuoteGuard　v1.2.0　　02 / 02</span></footer>
 </article>
 </body></html>

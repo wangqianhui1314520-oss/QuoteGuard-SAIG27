@@ -11,6 +11,14 @@ QuoteGuard.exe
 验收记录/
 交付验收/
 原表验收/
+引导验收/
+智能导入验收/
+发布验收/
+~$*
+launcher/QuoteGuard.ico
+VERIFICATION.txt
+verification/test-results.txt
+verification/release.txt
 Kimi验收/
 .env.*
 *.key
