@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>报价卫士 · 物料清单和报价自动核算 | 使用说明</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#162f37;--sub:#445e65;--green:#087c6b;--line:#d9e5e4;--pale:#eaf6f2}
+body{margin:0;background:#eef2f3;color:var(--ink);font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+article{width:210mm;min-height:296.5mm;margin:18px auto;padding:11mm 14mm 9mm;background:#fff;box-shadow:0 3px 20px #14343215}
+@media print{body{background:white}article{margin:0;box-shadow:none}}
+h1,h2,h3,p,ul{margin:0}
+header,footer,.brand,.bar,.totals,.amounts,.cap,.badge{display:flex;align-items:center}
+header,footer,.bar,.totals,.cap{justify-content:space-between}
+.brand{gap:9px;font-size:18px;font-weight:700;letter-spacing:.7px}
+.brand svg{width:30px;height:33px}
+.brand small{color:var(--green);font:600 14px/1.3 "Segoe UI",sans-serif;letter-spacing:.3px}
+header>span{font-size:12px;font-weight:600;color:var(--green);letter-spacing:.9px}
+header{padding-bottom:13px;border-bottom:1px solid var(--line)}
+h1{font-size:28px;letter-spacing:.5px;line-height:1.4;margin:15px 0 6px}
+.bar span{font-size:13px;padding:3px 10px;background:var(--pale);border-radius:5px;color:var(--green);font-weight:600;margin-top:10px}
+p{color:var(--sub)}
+strong{color:var(--ink)}
+a{color:var(--green);text-decoration:none;font-weight:600}
+section{margin-top:16px}
+h2{display:flex;align-items:center;gap:9px;line-height:1.5;font-size:17px;font-weight:700}
+h2 i{font:650 13px/1.1 "Segoe UI",sans-serif;letter-spacing:.5px;color:var(--green);border-right:2px solid #aecfc7;padding-right:9px}
+.steps{display:grid;gap:7px;margin-top:9px}
+.steps p{display:grid;grid-template-columns:94px 1fr;line-height:1.64}
+.steps b{font-weight:600;color:var(--green)}
+.cap>span{color:var(--sub);font-size:12px}
+table{border-collapse:collapse;width:100%;margin:10px 0 0;line-height:1.5;font-size:13.5px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#eff4f4;color:#36515a;font-weight:600;font-size:13px}
+th:first-child,td:first-child{width:19%}
+th:nth-child(2),td:nth-child(2){width:20%}
+th:last-child,td:last-child{width:15%;text-align:right}
+td:last-child{font-family:"Segoe UI",sans-serif;font-weight:600}
+td:first-child{font-weight:600}
+.result{padding:13px 16px;background:var(--pale);border-radius:9px;margin-top:12px}
+.amounts{gap:12px;line-height:1.4}
+.amounts b{font:650 20px/1.4 "Segoe UI",sans-serif;color:var(--green)}
+.amounts svg{width:23px;stroke:var(--green);fill:none;stroke-width:1.8}
+.totals span:last-child{font-size:13px;color:#355d55;font-weight:600}
+.result p{font-size:13.5px;line-height:1.6;margin-top:4px;color:#28564e}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:23px;margin-top:9px}
+.split p{font-size:13.5px;line-height:1.65}
+.split strong{display:block;margin-bottom:2px}
+.split p+p{border-left:1px solid var(--line);padding-left:22px}
+footer{margin-top:20px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--sub)}
+.badge{gap:6px;color:var(--green);font-weight:600}
+.badge svg{width:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+</style>
+</head>
+<body>
+<article>
+<header>
+ <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 46" fill="none" aria-hidden="true"><defs><linearGradient id="a" x2=".6" y2="1"><stop stop-color="#14b696"/><stop offset="1" stop-color="#016554"/></linearGradient></defs><path d="m21 1 18 6v15q-1 14-18 23Q4 36 3 22V7z" fill="url(#a)"/><path d="m3 7 18 8 18-8-18-6z" fill="#41c6a9"/><path d="m11.6 22 6.3 6.5 13-13" stroke="white" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/></svg>报价卫士 <small>QuoteGuard</small></div>
+ <span>SAIG　/　#27　活动与空间布置</span>
+</header>
+<div class="bar"><h1>物料清单和报价自动核算</h1><span>使用说明</span></div>
+<p>解压完整目录，双击 <strong>QuoteGuard.exe</strong>，保留启动窗口。浏览器未打开时访问 <a href="http://127.0.0.1:3727/">127.0.0.1:3727</a>。</p>
+<section>
+ <h2><i>01</i> 从导入到出单</h2>
+ <div class="steps">
+  <p><b>准备三张表</b><span>导入 .xlsx 文件或粘贴带表头的表格。报价单填物料、数量与单价；点位清单列出各区域应有的物料；价格表提供参考单价。核对列名、单位及税率后点「导入并核验」。</span></p>
+  <p><b>定位与修订</b><span>点物料名编辑原值，点异常行看右侧核验依据。确认后逐项采纳或批量修订。议定价可填原因保留。误改时从「导出报价」下的「修订记录」还原，导入的原文件不变。</span></p>
+  <p><b>交付客户</b><span>先解决错误，人工复核提示项和未核验项。点「导出报价」选「客户版 Excel / PDF」，预览后导出 Excel 或选「打印 / PDF」另存为 PDF。客户版不含参考价和内部核验记录。</span></p>
+ </div>
+</section>
+<section>
+ <div class="cap"><h2><i>02</i> 试用样例：江城创意节 · 开幕式</h2><span>自拟报价　/　未税单价　/　税率 6%</span></div>
+ <table>
+ <thead><tr><th>核验位置</th><th>原单记录</th><th>核验依据与处理</th><th>未税变化</th></tr></thead>
+ <tbody>
+ <tr><td>签到墙</td><td>600 元</td><td>4 米 × 2 米 × 60 元/㎡，应为 480 元</td><td>−120.00</td></tr>
+ <tr><td>易拉宝</td><td>9 个</td><td>展区需要 10 个，补 1 个，每个 80 元</td><td>+80.00</td></tr>
+ <tr><td>通道地毯</td><td>18 元/㎡</td><td>面积 60 ㎡，核实后按参考价 15 元/㎡</td><td>−180.00</td></tr>
+ <tr><td>入口导视牌</td><td>整行缺失</td><td>按入口点位清单补 2 块，每块 100 元</td><td>+200.00</td></tr>
+ <tr><td>人民币大写</td><td>原报少写 2 角</td><td>先核对原报数字，再按修订总额生成大写</td><td>0.00</td></tr>
+ </tbody></table>
+ <div class="result">
+  <div class="totals"><div class="amounts">含税合计 <b>¥4,579.20</b><svg viewBox="0 0 24 16"><path d="M1 8h21m-7-6 7 6-7 6"/></svg><b>¥4,558.00</b></div><span>全部采纳后，含税合计减少 21.20 元</span></div>
+  <p>未税 4,300.00 元 + 税额 258.00 元 = 4,558.00 元　｜　人民币肆仟伍佰伍拾捌元整</p>
+ </div>
+</section>
+<section>
+ <h2><i>03</i> 复算口径与现场复核</h2>
+ <div class="split">
+  <p><strong>计价与税额</strong>面积按长 × 宽 × 件数，延米按长 × 件数；有总量时留空尺寸。行金额四舍五入至分后求和。未税合计乘税率得税额；含税价拆税，不重复加税。</p>
+  <p><strong>独立检查错漏</strong>保持点位、参考价和约定税率不变，用「快速编辑」改明细、税额、合计和大写。金额留空则自动算。缺点位表不查漏项，缺价格表不核单价。</p>
+ </div>
+</section>
+<section>
+ <h2><i>04</i> 企业设置与数据边界</h2>
+ <div class="split">
+  <p><strong>企业后台</strong>维护抬头、标志、备注和默认税率，物料库单独管理。新项目复制企业价格，已有项目单独核对参考价。本机数据目录应妥善保管，不随软件外发。</p>
+  <p><strong>模型选配</strong>断网可核验。添加模型后测试连接，再多选对照。云端只收预置指引请求或虚构样例。历史报价仅用本机规则或确认不转发数据的本机推理服务。</p>
+ </div>
+</section>
+<footer><span class="badge"><svg viewBox="0 0 20 22"><rect x="3" y="9" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3m-4 4v3"/></svg>本机工作台　/　仅供内部核验使用</span><span>QuoteGuard　·　01 / 01</span></footer>
+</article>
+</body></html>

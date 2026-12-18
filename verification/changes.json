@@ -1,0 +1,32 @@
+[
+  {
+    "id": "r:r2:amount",
+    "field": "amount",
+    "from": "¥600.00",
+    "to": "¥480.00"
+  },
+  {
+    "id": "r:r3:qty",
+    "field": "qty",
+    "from": "9 个",
+    "to": "10 个"
+  },
+  {
+    "id": "r:r4:price",
+    "field": "price",
+    "from": "¥18.00",
+    "to": "¥15.00"
+  },
+  {
+    "id": "p:p5:missing",
+    "field": "missing",
+    "from": "未报价",
+    "to": "¥200.00"
+  },
+  {
+    "id": "summary:upper",
+    "field": "upper",
+    "from": "人民币肆仟伍佰柒拾玖元整",
+    "to": "人民币肆仟伍佰伍拾捌元整"
+  }
+]
