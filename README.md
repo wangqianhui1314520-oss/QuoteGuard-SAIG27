@@ -1,3 +1,51 @@
+
+# 报价卫士 QuoteGuard · SAIG #27 物料清单和报价自动核算
+
+> 把「物料清单 + 报价表」变成能核验的工作台：自动查漏项、算税额、核大写、比对点位与单价，一键整改并导出客户版。
+
+## 一、评委速览
+
+| 检查项 | 状态 | 说明 |
+| --- | --- | --- |
+| 📱 手机适配 | ✅ 达标 | `src/theme.css` 响应式断点，窄屏可用 |
+| 🌗 白色 / 深色双主题 | ✅ 达标 | `src/theme.css`（浅色默认）+ `src/theme-dark.css`（深色）+ `public/theme-init.js` + 页头按钮，localStorage 记忆，跟随系统（本轮新增） |
+| 🐙 提交到 GitHub | ✅ 达标 | 即本仓库（公开），Releases 提供 `QuoteGuard-Windows-x64.zip` |
+| 🧾 代码管理 | ✅ 达标 | Git 历史完整；`tests/` 14 个 node 测试、`verification/` 校验快照 |
+| 🤖 AI 模型声明 | ✅ 已写明 | 默认不请求任何模型；可在「企业后台 → 模型中心」接入 **Kimi K3.1 Pro** / Ollama / OpenAI 兼容 / Anthropic / Gemini；AI 建议仅参考，金额以本机逐行复算为准 |
+| 🖥️ 前后端分离 | ✅ 达标 | 前端 React（`src/` → 构建）+ 本机 Node 后端 `server.mjs`（静态 + API） |
+| 🗄️ 数据库 | ✅ 达标 | SQLite（程序目录 `data/`，存报价、历史、企业设置） |
+| 🎬 演示视频 | ⚠️ 无独立视频 | `交付资料/01-使用说明.html/pdf`、`06-评委上手卡.html/pdf`、`交付资料/比赛截图/` 7 张截图；Windows 免安装 exe 可当场跑 |
+
+## 二、项目亮点
+
+- **多格式智能导入**：xlsx / xls / csv / 复杂表头，本地表头词典 + 轻量字符近邻分类器 + 样本类型校验，不向外部大模型发送历史报价。
+- **核验闭环**：查漏项 → 算税额 → 核大写 → 点位/单价偏差 → 批量修订 → 客户版导出；`快速编辑` 可让评委当场改数即时重算。
+- **评委体验**：「5 处错漏」与「干净样例」一键重置；顶栏「新手引导」逐步提示。
+- **可选多模型复核**：Kimi K3.1 Pro 实测；远端模型只收通用方法请求，不发送项目内容或客户信息。
+- 14 个单测 + `verification/` 原表/改后校验快照。
+
+## 三、文件清单与说明
+
+| 文件 / 目录 | 说明 |
+| --- | --- |
+| `README.md` | 本文件 + 原说明 |
+| `CONTRACT.md` | 交付契约 / 约束 |
+| `server.mjs` | 本机 Node 服务：静态页 + API + SQLite 持久化 |
+| `index.html` | 前端入口 |
+| `package.json` / `package-lock.json` | 依赖与脚本（`npm ci`、`npm run build`、`npm start`） |
+| `src/` | React 前端 34 个文件：`Workspace.jsx` 工作台、`SheetUI.jsx` 表格、`SmartMap.jsx` 智能列映射、`Models.jsx` 模型中心、`Admin.jsx` 企业后台、`Practice.jsx` 引导、`Coach.jsx`、`Draft.jsx`、`QuickEdit.jsx`、`RepairPreview.jsx`、`StandardRepair.jsx`、`editors.jsx`、`Live.jsx`；`engine.js` 核算引擎、`formulaCheck.js` 公式检查、`semantic.js`、`patchXlsx.js`、`sheets.js`、`regions.js`、`repair.js`、`localFiles.js`、`shared.jsx`；`theme.css` / `theme-dark.css` 双主题；`*.css`（live/models/practice/quick/repair/sheets/smart） |
+| `public/` | `mark.svg`、`theme-init.js` |
+| `scripts/` | `check.mjs`、`check_ui.py`、`notice.mjs`、`original-sample.mjs`、`package.py`、`samples.mjs`、`verify.mjs` |
+| `tests/` | 14 个测试：`engine.test.js`、`formulaCheck.test.js`、`repair.test.js`、`semantic.test.js`、`sheets.test.js`、`smartImport.test.js`、`server.test.mjs` 等 |
+| `verification/` | 校验快照 `original.json` / `modified.json` / `restored.json` 与 `original.sha256` |
+| `launcher/` | Windows 启动器：`Launcher.cs`、`Emblem.cs`、`build.ps1` |
+| `交付资料/` | `01-使用说明.html/pdf`、`02`–`09` 待核验/已核准/客户版 xlsx、空白模板、`06-评委上手卡`、复杂表头原表整改演示、旧版 xls / 单表 csv 样例、`比赛截图/` 7 张 |
+| `THIRD-PARTY.txt` / `ROLLBACK.sh` | 第三方许可 / 回滚脚本 |
+
+---
+
+<!-- ===== 以下为原 README 正文 ===== -->
+
 # 报价卫士 QuoteGuard · SAIG #27 物料清单和报价自动核算
 
 [下载 Windows 免安装版](https://github.com/wangqianhui1314520-oss/QuoteGuard-SAIG27/releases/latest/download/QuoteGuard-Windows-x64.zip) · [最新发布说明与源码](https://github.com/wangqianhui1314520-oss/QuoteGuard-SAIG27/releases/latest) · [7 张实机截图（含企业后台）](./交付资料/比赛截图) · [评委上手卡](./交付资料/06-评委上手卡.pdf) · [试用工作簿](./交付资料/07-复杂表头-原表整改演示.xlsx)
