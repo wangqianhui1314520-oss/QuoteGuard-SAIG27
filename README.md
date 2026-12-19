@@ -14,7 +14,7 @@
 | 🤖 AI 模型声明 | ✅ 已写明 | 默认不请求任何模型；可在「企业后台 → 模型中心」接入 **Kimi K3.1 Pro** / Ollama / OpenAI 兼容 / Anthropic / Gemini；AI 建议仅参考，金额以本机逐行复算为准 |
 | 🖥️ 前后端分离 | ✅ 达标 | 前端 React（`src/` → 构建）+ 本机 Node 后端 `server.mjs`（静态 + API） |
 | 🗄️ 数据库 | ✅ 达标 | SQLite（程序目录 `data/`，存报价、历史、企业设置） |
-| 🎬 演示视频 | ⚠️ 无独立视频 | `交付资料/01-使用说明.html/pdf`、`06-评委上手卡.html/pdf`、`交付资料/比赛截图/` 7 张截图；Windows 免安装 exe 可当场跑 |
+| 🎬 演示视频 | ✅ 在库 | [docs/demo.mp4](docs/demo.mp4)（74 秒 · 1280×720）；另附 `交付资料/01-使用说明.html/pdf`、`06-评委上手卡.html/pdf`、`交付资料/比赛截图/` 7 张截图；Windows 免安装 exe 可当场跑 |
 
 ## 二、项目亮点
 
