@@ -12,6 +12,7 @@ import {Draft} from './Draft'
 import {QuickEdit} from './QuickEdit'
 import './theme.css'
 import './live.css'
+import './theme-dark.css'
 import {Welcome,Practice,guideURL,isFirstVisit,rememberVisit} from './Practice.jsx'
 function sample(clean=false){
  const data=initial(),base=data.projects[0].p
@@ -22,6 +23,8 @@ const smartURL=()=>location.hash==='#smart'
 const judgeURL=()=>location.hash==='#judge'||smartURL()||!!guideURL()
 const pages=[['work','核验工作台',PanelsTopLeft],['projects','项目管理',FolderOpen],['library','物料库',Boxes],['admin','企业后台',Building2]]
 function App({boot}){
+ const [theme,setTheme]=useState(()=>document.documentElement.dataset.theme==='dark'?'dark':'light')
+ const toggleTheme=()=>{const n=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('quoteguard-theme',n)}catch{};setTheme(n)}
  const [lesson,teach]=useState(guideURL)
  const [intro,welcome]=useState(()=>!guideURL()&&!smartURL()&&isFirstVisit())
  const [trial,setTrial]=useState(()=>judgeURL()?sample():null)
@@ -115,7 +118,7 @@ function App({boot}){
  <button className="judge-guide" onClick={()=>begin()}><LifeBuoy size={15}/>新手引导</button>
  <button onClick={()=>demoMode('exit')}>退出体验</button>
  </div>:<><nav>{pages.map(([k,t,I])=><button className={page===k?'active':''} key={k} onClick={()=>nav(k)}><I/>{t}</button>)}</nav>
- <div className="head-right">{page==='work'&&<button className="guide-entry" onClick={()=>begin()}><LifeBuoy size={15}/>新手引导</button>}<button className="enter-judge" onClick={()=>demoMode('errors')}><PanelsTopLeft size={15}/>评委体验</button><div className={'local-status '+(error?'red':'')}>{error?<AlertTriangle/>:<ShieldCheck/>}{status}</div><button className="icon" aria-label="使用指南" title="使用指南" onClick={()=>nav('admin','help')}><CircleHelp/></button><button className="company-btn" onClick={()=>nav('admin')}><span>{company.name.slice(0,1)||'企'}</span><b>{company.name}</b><ChevronDown/></button></div></>}
+ <div className="head-right">{page==='work'&&<button className="guide-entry" onClick={()=>begin()}><LifeBuoy size={15}/>新手引导</button>}<button className="enter-judge" onClick={()=>demoMode('errors')}><PanelsTopLeft size={15}/>评委体验</button><div className={'local-status '+(error?'red':'')}>{error?<AlertTriangle/>:<ShieldCheck/>}{status}</div><button className="theme-toggle" title="切换浅色/深色主题" aria-label="切换浅色/深色主题" onClick={toggleTheme}>{theme==='dark'?'浅色':'深色'}</button><button className="icon" aria-label="使用指南" title="使用指南" onClick={()=>nav('admin','help')}><CircleHelp/></button><button className="company-btn" onClick={()=>nav('admin')}><span>{company.name.slice(0,1)||'企'}</span><b>{company.name}</b><ChevronDown/></button></div></>}
  </div></header>
  <main className="shell">
  {error&&!trial&&<div className="notice wrap"><AlertTriangle/>{error}<button className="btn sm" onClick={persist}>重试保存</button><button className="btn sm" onClick={()=>downloadJSON({type:'QuoteGuard/1',v:data},'报价卫士-未保存备份')}>下载当前备份</button></div>}

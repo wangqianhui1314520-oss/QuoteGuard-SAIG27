@@ -1,0 +1,87 @@
+/* 浅色为默认；深色由 html[data-theme='dark'] 启用（theme-init.js 首屏前写入，页头按钮可切换） */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e3eef0;
+  --green: #2bb39f;
+  --deep: #8fe0d0;
+  --soft: #12332e;
+  --line: #24414a;
+  --muted: #93a7ad;
+  --light: #6d838b;
+  --warn: #f0a646;
+  --bad: #f26c62;
+  --wash: #122531;
+  background: #0c1922;
+  color: var(--ink);
+}
+html[data-theme='dark'] body {
+  background: #0c1922;
+  color: var(--ink);
+}
+html[data-theme='dark'] .app-head {
+  background: #0f222c;
+  border-bottom-color: #24414a;
+}
+html[data-theme='dark'] .logo {
+  color: #e3eef0;
+}
+html[data-theme='dark'] nav button {
+  color: #a9bcc2;
+}
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .dialog,
+html[data-theme='dark'] .drop-panel {
+  background: #132834;
+  border-color: #24414a;
+  color: var(--ink);
+}
+html[data-theme='dark'] .btn {
+  background: #18303d;
+  color: #cfe3e6;
+  border-color: #2c5561;
+}
+html[data-theme='dark'] .btn:hover:not(:disabled) {
+  background: #1d3b48;
+  color: #8fe0d0;
+  border-color: #3b6f7c;
+}
+html[data-theme='dark'] .btn.primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #04221e;
+}
+html[data-theme='dark'] .field input,
+html[data-theme='dark'] .field select,
+html[data-theme='dark'] .field textarea,
+html[data-theme='dark'] input:not([type='checkbox']):not([type='radio']),
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea {
+  background: #0f222c;
+  color: var(--ink);
+  border-color: #2c5561;
+}
+html[data-theme='dark'] .pager .icon {
+  background: #18303d;
+}
+html[data-theme='dark'] .logo-view img {
+  background: #0f222c;
+}
+html[data-theme='dark'] .theme-toggle {
+  color: #a9bcc2;
+}
+html[data-theme='dark'] .theme-toggle:hover {
+  background: #1d3b48;
+  color: #fff;
+}
+.theme-toggle {
+  font-size: 12px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+}
+.theme-toggle:hover {
+  color: var(--green);
+  border-color: var(--green);
+}
